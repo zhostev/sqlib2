@@ -1,0 +1,33 @@
+# Example qrun workflow config submitted from the frontend "Config Management"
+# screen. Mirrors qlib's benchmark LightGBM on Alpha158 / CSI300.
+experiment_name: lightgbm_alpha158
+
+qlib_init:
+  provider_uri: /data/qlib_cn_1d
+  region: cn
+
+task:
+  model:
+    class: LGBModel
+    module_path: qlib.contrib.model.gbdt
+    kwargs:
+      loss: mse
+      num_boost_round: 100        # -> drives the progress bar (parse_total_epochs)
+      learning_rate: 0.05
+      num_leaves: 64
+      early_stopping_rounds: 20
+  dataset:
+    class: DatasetH
+    module_path: qlib.data.dataset
+    kwargs:
+      handler:
+        class: Alpha158
+        module_path: qlib.contrib.data.handler
+        kwargs:
+          start_time: 2010-01-01
+          end_time: 2020-12-31
+          instruments: csi300
+      segments:
+        train: [2010-01-01, 2017-12-31]
+        valid: [2018-01-01, 2018-12-31]
+        test:  [2019-01-01, 2020-12-31]

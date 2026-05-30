@@ -1,0 +1,156 @@
+/* ============================================================================
+   SQLib Design System — Foundations
+   colors_and_type.css
+
+   A "quant terminal" design language for an AI-driven A-share quant trading
+   platform built on Microsoft qlib. Dark, dense, data-first.
+
+   IMPORTANT — China market color convention:
+     RED  = up / gain / 涨   (--up,   --gain)
+     GREEN = down / loss / 跌 (--down, --loss)
+   This is INVERTED from Western markets. Do not "fix" it.
+
+   Fonts are loaded from Google Fonts (see @import below). They are a chosen
+   substitution — the source scaffold used the OS font stack / Roboto with no
+   brand typeface. See README "Typography" + the substitution flag.
+   ============================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
+
+:root {
+  /* ---- Font families ---------------------------------------------------- */
+  --font-display: 'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif;  /* wordmark, big stats, headings */
+  --font-sans:    'IBM Plex Sans', system-ui, -apple-system, sans-serif;     /* all UI text, labels, body */
+  --font-mono:    'IBM Plex Mono', 'SF Mono', ui-monospace, monospace;       /* tickers, prices, metrics, code, tabular numerics */
+
+  /* ---- Neutral surfaces (dark, layered ink) ----------------------------- */
+  --bg-0:  #0A0D14;   /* app canvas — deepest */
+  --bg-1:  #10141D;   /* primary surface / sidebar */
+  --bg-2:  #161B26;   /* raised card */
+  --bg-3:  #1E2430;   /* elevated / hover surface */
+  --bg-4:  #283040;   /* active / pressed surface */
+
+  /* ---- Borders & lines -------------------------------------------------- */
+  --line-1: rgba(255, 255, 255, 0.06);  /* hairline dividers */
+  --line-2: rgba(255, 255, 255, 0.10);  /* card borders */
+  --line-3: rgba(255, 255, 255, 0.16);  /* strong / focused borders */
+
+  /* ---- Foreground / text ------------------------------------------------ */
+  --fg-1: #EAEEF5;   /* primary text */
+  --fg-2: #98A2B3;   /* secondary text, labels */
+  --fg-3: #5D6675;   /* muted, captions, disabled */
+  --fg-on-accent: #07101F; /* text on bright accent fills */
+
+  /* ---- Brand accent (azure "signal") ------------------------------------ */
+  /* Deliberately neither red nor green so it never collides with P&L colors. */
+  --accent:        #3B82F6;
+  --accent-bright: #5B9CFF;
+  --accent-dim:    #1E50A8;
+  --accent-ghost:  rgba(59, 130, 246, 0.14);  /* tinted fills, active rows */
+  --accent-glow:   rgba(59, 130, 246, 0.40);  /* focus rings, active glow */
+
+  /* ---- Secondary accent (cyan, for data viz / highlights) --------------- */
+  --cyan:       #22D3EE;
+  --cyan-ghost: rgba(34, 211, 238, 0.14);
+
+  /* ---- Market semantics — CHINA CONVENTION ------------------------------ */
+  --up:         #F6465D;   /* gain / 涨  (RED) */
+  --up-bright:  #FF6B7E;
+  --up-ghost:   rgba(246, 70, 93, 0.14);
+  --down:       #16C784;   /* loss / 跌  (GREEN) */
+  --down-bright:#2EE3A0;
+  --down-ghost: rgba(22, 199, 132, 0.14);
+  --flat:       #98A2B3;   /* unchanged */
+
+  /* ---- Status (training jobs, system, alerts) --------------------------- */
+  --status-running: #3B82F6;   /* azure — in progress */
+  --status-success: #16C784;   /* green — completed / healthy */
+  --status-warning: #F5A623;   /* amber — attention / GPU pressure */
+  --status-error:   #F6465D;   /* red — failed */
+  --status-queued:  #98A2B3;   /* grey — pending */
+  --status-running-ghost: rgba(59, 130, 246, 0.14);
+  --status-success-ghost: rgba(22, 199, 132, 0.14);
+  --status-warning-ghost: rgba(245, 166, 35, 0.14);
+  --status-error-ghost:   rgba(246, 70, 93, 0.14);
+
+  /* ---- GPU / compute accent --------------------------------------------- */
+  --gpu:       #F5A623;   /* amber — GPU utilization, compute */
+  --gpu-ghost: rgba(245, 166, 35, 0.14);
+
+  /* ---- Radii (tight, technical) ----------------------------------------- */
+  --r-xs: 3px;
+  --r-sm: 5px;
+  --r-md: 7px;    /* default: inputs, buttons, chips */
+  --r-lg: 10px;   /* cards, panels */
+  --r-xl: 14px;   /* large modals, hero panels */
+  --r-pill: 999px;
+
+  /* ---- Spacing (4px grid) ----------------------------------------------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+
+  /* ---- Elevation (subtle in dark; depth via surface + border) ----------- */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.40);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.60);          /* menus, popovers */
+  --focus-ring: 0 0 0 3px var(--accent-glow);            /* keyboard focus */
+
+  /* ---- Motion ----------------------------------------------------------- */
+  --ease: cubic-bezier(0.4, 0.0, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 120ms;
+  --dur: 180ms;
+  --dur-slow: 280ms;
+
+  /* ---- Type scale (semantic) -------------------------------------------- */
+  --text-display: 600 40px/1.05 var(--font-display);
+  --text-h1:      600 28px/1.15 var(--font-display);
+  --text-h2:      600 22px/1.2  var(--font-display);
+  --text-h3:      600 17px/1.3  var(--font-sans);
+  --text-body:    400 14px/1.55 var(--font-sans);
+  --text-body-sm: 400 13px/1.5  var(--font-sans);
+  --text-label:   500 12px/1.3  var(--font-sans);
+  --text-caption: 400 11px/1.4  var(--font-sans);
+  --text-mono:    450 13px/1.4  var(--font-mono);
+  --text-mono-lg: 500 18px/1.2  var(--font-mono);
+  --text-metric:  600 30px/1.0  var(--font-mono);   /* big KPI numerics */
+}
+
+/* ============================================================================
+   Base element styling — opt in by setting these on your root container.
+   Class .sq-root applies the canvas + base type.
+   ============================================================================ */
+.sq-root {
+  background: var(--bg-0);
+  color: var(--fg-1);
+  font: var(--text-body);
+  font-feature-settings: 'tnum' 1, 'cv05' 1;   /* tabular numerics */
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Semantic type helpers ----------------------------------------------------- */
+.sq-display { font: var(--text-display); letter-spacing: -0.02em; color: var(--fg-1); }
+.sq-h1      { font: var(--text-h1); letter-spacing: -0.015em; color: var(--fg-1); }
+.sq-h2      { font: var(--text-h2); letter-spacing: -0.01em; color: var(--fg-1); }
+.sq-h3      { font: var(--text-h3); color: var(--fg-1); }
+.sq-body    { font: var(--text-body); color: var(--fg-1); }
+.sq-body-sm { font: var(--text-body-sm); color: var(--fg-2); }
+.sq-label   { font: var(--text-label); letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg-2); }
+.sq-caption { font: var(--text-caption); color: var(--fg-3); }
+.sq-mono    { font: var(--text-mono); font-feature-settings: 'tnum' 1; }
+.sq-metric  { font: var(--text-metric); letter-spacing: -0.01em; font-feature-settings: 'tnum' 1; }
+
+/* Market value helpers ------------------------------------------------------ */
+.sq-up   { color: var(--up); }
+.sq-down { color: var(--down); }
+.sq-flat { color: var(--flat); }
