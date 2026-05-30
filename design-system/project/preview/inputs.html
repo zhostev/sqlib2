@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin: 0; }
+  .card { padding: 26px 32px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+  .f { display: flex; flex-direction: column; gap: 6px; }
+  .f label { font: var(--text-label); letter-spacing: .04em; text-transform: uppercase; color: var(--fg-2); }
+  .inp { background: var(--bg-1); border: 1px solid var(--line-2); border-radius: var(--r-md); padding: 9px 12px; color: var(--fg-1); font: var(--text-body); }
+  .inp::placeholder { color: var(--fg-3); }
+  .inp.focus { border-color: var(--accent); box-shadow: var(--focus-ring); }
+  .search { display: flex; align-items: center; gap: 8px; background: var(--bg-1); border: 1px solid var(--line-2); border-radius: var(--r-md); padding: 9px 12px; }
+  .search svg { stroke: var(--fg-3); }
+  .search input { background: none; border: 0; outline: none; color: var(--fg-1); font: var(--text-body); flex: 1; }
+  .sel { position: relative; }
+  .sel::after { content: "▾"; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--fg-3); pointer-events: none; }
+</style></head>
+<body class="sq-root"><div class="card">
+  <div class="f"><label>Universe</label><div class="sel"><input class="inp" style="width:100%" value="CSI 300" readonly></div></div>
+  <div class="f"><label>Search (focused)</label><div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input placeholder="Search instruments…" value="SH600000"></div></div>
+  <div class="f"><label>Max Drawdown %</label><input class="inp focus" value="10.0"></div>
+  <div class="f"><label>Stop Loss %</label><input class="inp" placeholder="e.g. 5.0"></div>
+</div></body></html>

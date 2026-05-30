@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin: 0; }
+  .card { padding: 24px 28px; display: flex; flex-direction: column; gap: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: var(--r-pill); font: var(--text-label); text-transform: none; letter-spacing: 0; }
+  .chip .d { width: 7px; height: 7px; border-radius: 50%; }
+  .gpu { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+  .bar { flex: 1; height: 8px; border-radius: var(--r-pill); background: var(--bg-3); overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 84%; background: var(--gpu); }
+  .gpu .lab { font-family: var(--font-mono); font-size: 12px; color: var(--gpu); white-space: nowrap; }
+</style></head>
+<body class="sq-root"><div class="card">
+  <div class="chips">
+    <span class="chip" style="background:var(--status-running-ghost);color:var(--status-running)"><span class="d" style="background:var(--status-running)"></span>running</span>
+    <span class="chip" style="background:var(--status-success-ghost);color:var(--status-success)"><span class="d" style="background:var(--status-success)"></span>completed</span>
+    <span class="chip" style="background:var(--status-warning-ghost);color:var(--status-warning)"><span class="d" style="background:var(--status-warning)"></span>attention</span>
+    <span class="chip" style="background:var(--status-error-ghost);color:var(--status-error)"><span class="d" style="background:var(--status-error)"></span>failed</span>
+    <span class="chip" style="background:var(--bg-3);color:var(--status-queued)"><span class="d" style="background:var(--status-queued)"></span>queued</span>
+  </div>
+  <div class="gpu">
+    <span class="lab">GPU 0 · CPU compute</span>
+    <div class="bar"><i></i></div>
+    <span class="lab">84% · 23.1/24GB</span>
+  </div>
+</div></body></html>

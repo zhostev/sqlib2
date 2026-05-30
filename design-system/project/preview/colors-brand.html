@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin: 0; }
+  .card { padding: 24px 28px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .sw { height: 56px; border-radius: var(--r-md); border: 1px solid var(--line-2); }
+  .n { font: var(--text-label); text-transform: none; letter-spacing: 0; color: var(--fg-1); margin-top: 8px; }
+  .h { font-family: var(--font-mono); font-size: 11px; color: var(--fg-3); }
+  .ghosts { display: flex; gap: 14px; margin-top: 18px; }
+  .ghost { flex: 1; height: 40px; border-radius: var(--r-sm); display: flex; align-items: center; padding: 0 12px; font-family: var(--font-mono); font-size: 11px; }
+</style></head>
+<body class="sq-root"><div class="card">
+  <div class="grid">
+    <div><div class="sw" style="background:var(--accent)"></div><div class="n">accent</div><div class="h">#3B82F6</div></div>
+    <div><div class="sw" style="background:var(--accent-bright)"></div><div class="n">accent-bright</div><div class="h">#5B9CFF</div></div>
+    <div><div class="sw" style="background:var(--accent-dim)"></div><div class="n">accent-dim</div><div class="h">#1E50A8</div></div>
+    <div><div class="sw" style="background:var(--cyan)"></div><div class="n">cyan</div><div class="h">#22D3EE</div></div>
+  </div>
+  <div class="ghosts">
+    <div class="ghost" style="background:var(--accent-ghost);color:var(--accent-bright)">accent-ghost · active rows</div>
+    <div class="ghost" style="background:var(--cyan-ghost);color:var(--cyan)">cyan-ghost · viz fills</div>
+  </div>
+</div></body></html>

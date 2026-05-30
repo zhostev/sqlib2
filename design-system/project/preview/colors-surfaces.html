@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin: 0; }
+  .card { padding: 24px 28px; }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .sw { border-radius: var(--r-md); height: 64px; border: 1px solid var(--line-2); display: flex; align-items: flex-end; padding: 8px; }
+  .meta { margin-top: 8px; }
+  .meta .n { font: var(--text-label); color: var(--fg-1); text-transform: none; letter-spacing: 0; }
+  .meta .h { font-family: var(--font-mono); font-size: 11px; color: var(--fg-3); }
+  .lines { display: flex; gap: 12px; margin-top: 18px; }
+  .line { flex: 1; height: 40px; border-radius: var(--r-sm); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px; color: var(--fg-2); }
+</style></head>
+<body class="sq-root"><div class="card">
+  <div class="grid">
+    <div><div class="sw" style="background:var(--bg-0)"></div><div class="meta"><div class="n">bg-0</div><div class="h">#0A0D14</div></div></div>
+    <div><div class="sw" style="background:var(--bg-1)"></div><div class="meta"><div class="n">bg-1</div><div class="h">#10141D</div></div></div>
+    <div><div class="sw" style="background:var(--bg-2)"></div><div class="meta"><div class="n">bg-2</div><div class="h">#161B26</div></div></div>
+    <div><div class="sw" style="background:var(--bg-3)"></div><div class="meta"><div class="n">bg-3</div><div class="h">#1E2430</div></div></div>
+    <div><div class="sw" style="background:var(--bg-4)"></div><div class="meta"><div class="n">bg-4</div><div class="h">#283040</div></div></div>
+  </div>
+  <div class="lines">
+    <div class="line" style="border:1px solid var(--line-1)">line-1 · .06</div>
+    <div class="line" style="border:1px solid var(--line-2)">line-2 · .10</div>
+    <div class="line" style="border:1px solid var(--line-3)">line-3 · .16</div>
+  </div>
+</div></body></html>

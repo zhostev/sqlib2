@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin: 0; }
+  .card { padding: 28px 32px; display: flex; align-items: center; gap: 40px; }
+  .lockup { display: flex; align-items: center; gap: 14px; }
+  .mark { width: 52px; height: 52px; }
+  .wm { font: 600 30px/1 var(--font-display); letter-spacing: -0.5px; color: var(--fg-1); }
+  .wm b { color: var(--accent-bright); font-weight: 600; }
+  .divider { width: 1px; align-self: stretch; background: var(--line-1); }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .row img { width: 32px; height: 32px; border-radius: 8px; }
+  .row .l { font-family: var(--font-mono); font-size: 11px; color: var(--fg-3); }
+</style></head>
+<body class="sq-root"><div class="card">
+  <div class="lockup">
+    <img class="mark" src="../assets/logo-mark.svg" alt="">
+    <span class="wm">SQ<b>Lib</b></span>
+  </div>
+  <div class="divider"></div>
+  <div class="col">
+    <div class="row"><img src="../assets/logo-mark.svg" alt=""><span class="l">mark · app icon</span></div>
+    <div class="row" style="background:var(--fg-1);padding:6px;border-radius:8px"><img src="../assets/logo-mark.svg" alt=""><span class="l" style="color:var(--bg-0)">on light</span></div>
+  </div>
+</div></body></html>

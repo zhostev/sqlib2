@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SQLib · P1 开发任务清单 (Research Pipeline Servitization)</title>
+<link rel="stylesheet" href="../design-system/project/colors_and_type.css" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--bg-4); border-radius: 6px; border: 2px solid var(--bg-0); }
+  ::-webkit-scrollbar-track { background: transparent; }
+  body { background: var(--bg-0); color: var(--fg-1); font: var(--text-body);
+    font-feature-settings: 'tnum' 1; -webkit-font-smoothing: antialiased; }
+
+  .layout { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+
+  /* ---- TOC ---- */
+  .toc { background: var(--bg-1); border-right: 1px solid var(--line-1);
+    position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 20px 14px; }
+  .toc .brand { display: flex; align-items: center; gap: 11px; padding: 4px 8px 14px; }
+  .toc .brand img { width: 32px; height: 32px; }
+  .toc .brand .wm { font: 600 19px/1 var(--font-display); letter-spacing: -.5px; }
+  .toc .brand .wm b { color: var(--accent-bright); }
+  .toc .back { display:block; font: var(--text-caption); color: var(--fg-3); text-decoration:none;
+    padding: 0 8px 14px; border-bottom:1px solid var(--line-1); margin-bottom:8px; }
+  .toc .back:hover { color: var(--accent-bright); }
+  .toc a.nav { display: flex; align-items:center; gap:9px; padding: 7px 11px; border-radius: var(--r-md);
+    color: var(--fg-2); font: var(--text-body-sm); font-weight: 500; text-decoration: none;
+    transition: all var(--dur) var(--ease); }
+  .toc a.nav:hover { background: var(--bg-3); color: var(--fg-1); }
+  .toc a.nav.active { background: var(--accent-ghost); color: var(--accent-bright); }
+  .toc a.nav .eid { font-family: var(--font-mono); font-size: 11px; color: var(--fg-3); }
+  .toc a.nav.active .eid { color: var(--accent-bright); }
+  .toc a.nav .ct { margin-left:auto; font-family: var(--font-mono); font-size: 10px; color: var(--fg-3);
+    background: var(--bg-3); padding: 1px 6px; border-radius: var(--r-pill); }
+
+  /* ---- Main ---- */
+  .main { min-width: 0; }
+  .hero { padding: 48px 48px 32px; border-bottom: 1px solid var(--line-1);
+    background: radial-gradient(800px 260px at 10% -20%, rgba(59,130,246,.10), transparent 70%), var(--bg-0); }
+  .hero .eyebrow { font: var(--text-label); letter-spacing: .14em; text-transform: uppercase; color: var(--accent-bright); }
+  .hero h1 { font: var(--text-h1); letter-spacing: -.02em; margin: 12px 0 10px; }
+  .hero p { font: 400 15px/1.6 var(--font-sans); color: var(--fg-2); max-width: 78ch; margin: 0; }
+
+  .summary { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+  .stat { background: var(--bg-2); border: 1px solid var(--line-2); border-radius: var(--r-lg);
+    padding: 12px 16px; min-width: 120px; }
+  .stat .v { font: var(--text-metric); font-size: 26px; color: var(--fg-1); }
+  .stat .k { font: var(--text-label); letter-spacing:.04em; text-transform:uppercase; color: var(--fg-2); margin-top:4px; }
+
+  .wrap { padding: 0 48px 80px; max-width: 1240px; }
+  .epic { padding-top: 44px; scroll-margin-top: 16px; }
+  .epic-head { display:flex; align-items:flex-end; gap:14px; border-bottom:1px solid var(--line-2); padding-bottom:12px; margin-bottom:6px; }
+  .epic-head .eid { font: var(--text-mono); color: var(--accent); font-size: 13px; letter-spacing:.06em; }
+  .epic-head h2 { font: var(--text-h2); letter-spacing:-.01em; margin: 0; }
+  .epic-head .cn { font: var(--text-body-sm); color: var(--fg-3); }
+  .epic-head .est { margin-left:auto; font-family: var(--font-mono); font-size:12px; color: var(--fg-2); white-space:nowrap; }
+  .epic > .goal { font: var(--text-body-sm); color: var(--fg-2); margin: 12px 0 8px; line-height:1.6; max-width: 90ch; }
+
+  /* ---- Task card ---- */
+  .task { background: var(--bg-2); border: 1px solid var(--line-2); border-radius: var(--r-lg);
+    margin-top: 12px; overflow: hidden; }
+  .task .th { display:flex; align-items:center; gap:12px; padding: 12px 16px; border-bottom: 1px solid var(--line-1); }
+  .task .tid { font-family: var(--font-mono); font-size: 12px; color: var(--accent-bright);
+    background: var(--accent-ghost); padding: 2px 8px; border-radius: var(--r-sm); white-space:nowrap; }
+  .task .tt { font: var(--text-h3); font-size: 15px; }
+  .task .meta { margin-left:auto; display:flex; align-items:center; gap:8px; flex-shrink:0; }
+  .task .tb { padding: 14px 16px; }
+  .task .tb p { margin: 0 0 12px; font: var(--text-body-sm); color: var(--fg-2); line-height:1.6; }
+  .ac { font: var(--text-label); letter-spacing:.04em; text-transform:uppercase; color: var(--fg-3); margin: 0 0 6px; }
+  ul.ac-list { list-style:none; padding:0; margin:0; }
+  ul.ac-list li { padding: 5px 0 5px 22px; position: relative; font: var(--text-body-sm); color: var(--fg-1); line-height:1.5; }
+  ul.ac-list li::before { content:"✓"; position:absolute; left:2px; color: var(--down); font-family: var(--font-mono); font-size:12px; }
+
+  .chip { display:inline-flex; align-items:center; gap:6px; padding:2px 9px; border-radius: var(--r-pill); font: var(--text-caption); font-weight:600; }
+  .chip .d { width:6px; height:6px; border-radius:50%; background: currentColor; }
+  .chip.fe { background: var(--accent-ghost); color: var(--accent-bright); }
+  .chip.be { background: var(--cyan-ghost); color: var(--cyan); }
+  .chip.infra { background: var(--gpu-ghost); color: var(--gpu); }
+  .chip.data { background: var(--down-ghost); color: var(--down); }
+  .chip.s1 { background: var(--up-ghost); color: var(--up); }
+  .chip.s2 { background: var(--gpu-ghost); color: var(--gpu); }
+  .chip.s3 { background: var(--bg-3); color: var(--fg-2); }
+  .tag { font-family: var(--font-mono); font-size: 11px; padding: 2px 7px; border-radius: var(--r-sm);
+    background: var(--bg-3); color: var(--fg-2); border: 1px solid var(--line-1); }
+  .pts { font-family: var(--font-mono); font-size: 12px; color: var(--fg-2); }
+  .dep { font-family: var(--font-mono); font-size: 11px; color: var(--fg-3); }
+  code.m { font-family: var(--font-mono); font-size: 12px; color: var(--cyan); background: var(--bg-1);
+    padding: 1px 6px; border-radius: var(--r-sm); border: 1px solid var(--line-1); }
+
+  .legend { display:flex; flex-wrap:wrap; gap:18px; margin-top:18px; padding:14px 16px;
+    background: var(--bg-1); border:1px solid var(--line-1); border-radius: var(--r-lg); align-items:center; }
+  .legend .lg { font: var(--text-caption); color: var(--fg-3); }
+  .callout { border-left: 2px solid var(--accent); background: var(--accent-ghost); border-radius: var(--r-sm);
+    padding: 14px 18px; margin: 16px 0; font: var(--text-body-sm); color: var(--fg-1); line-height:1.6; }
+  .callout .ct { font-weight:700; display:block; margin-bottom:4px; }
+
+  /* ---- DoD / milestones ---- */
+  table.data { width:100%; border-collapse: collapse; font: var(--text-body-sm); }
+  table.data thead th { font: var(--text-label); letter-spacing:.04em; text-transform:uppercase; color: var(--fg-2);
+    text-align:left; padding: 10px 14px; border-bottom:1px solid var(--line-2); }
+  table.data tbody td { padding: 10px 14px; border-bottom:1px solid var(--line-1); color: var(--fg-1); vertical-align:top; }
+  table.data tbody tr:last-child td { border-bottom:0; }
+  .footer { padding: 28px 48px; border-top:1px solid var(--line-1); color: var(--fg-3); font: var(--text-caption);
+    display:flex; gap:14px; align-items:center; }
+  .footer .dot { width:4px; height:4px; border-radius:50%; background: var(--fg-3); }
+</style>
+</head>
+<body class="sq-root">
+<div class="layout">
+
+  <nav class="toc">
+    <div class="brand">
+      <img src="../design-system/project/assets/logo-mark.svg" alt="SQLib" />
+      <span class="wm">SQ<b>Lib</b></span>
+    </div>
+    <a class="back" href="index.html">← 返回设计方案 Overview</a>
+    <a class="nav active" href="#e0"><span class="eid">E0</span><span>基础设施</span><span class="ct">5</span></a>
+    <a class="nav" href="#e1"><span class="eid">E1</span><span>Data Service</span><span class="ct">6</span></a>
+    <a class="nav" href="#e2"><span class="eid">E2</span><span>Feature Service</span><span class="ct">5</span></a>
+    <a class="nav" href="#e3"><span class="eid">E3</span><span>Model Service</span><span class="ct">4</span></a>
+    <a class="nav" href="#e4"><span class="eid">E4</span><span>Training Service</span><span class="ct">7</span></a>
+    <a class="nav" href="#e5"><span class="eid">E5</span><span>Gateway / Auth</span><span class="ct">4</span></a>
+    <a class="nav" href="#e6"><span class="eid">E6</span><span>前端 Research</span><span class="ct">6</span></a>
+    <a class="nav" href="#e7"><span class="eid">E7</span><span>联调 / 观测</span><span class="ct">4</span></a>
+    <a class="nav" href="#dod"><span class="eid">✓</span><span>验收 DoD</span></a>
+  </nav>
+
+  <main class="main">
+    <header class="hero">
+      <div class="eyebrow">P1 Backlog · 研究流水线服务化</div>
+      <h1>P1 开发任务清单</h1>
+      <p>
+        目标：把 qlib 的 <strong>数据 → 特征 → 模型 → 训练</strong> 四个能力域服务化上线，qrun 异步化 + 单 GPU 池，
+        前端 Research 四屏接通真实 API，MLflow 接入。共 <strong>8 个 Epic / 41 个任务</strong>，预计 <strong>~4 周</strong>（2 人并行）。
+      </p>
+      <div class="summary">
+        <div class="stat"><div class="v">41</div><div class="k">Tasks</div></div>
+        <div class="stat"><div class="v">8</div><div class="k">Epics</div></div>
+        <div class="stat"><div class="v">~118</div><div class="k">Story Pts</div></div>
+        <div class="stat"><div class="v">~4w</div><div class="k">Duration</div></div>
+        <div class="stat"><div class="v">4</div><div class="k">Services</div></div>
+      </div>
+      <div class="legend">
+        <span class="lg">类型:</span>
+        <span class="chip infra"><span class="d"></span>infra</span>
+        <span class="chip be"><span class="d"></span>backend</span>
+        <span class="chip fe"><span class="d"></span>frontend</span>
+        <span class="chip data"><span class="d"></span>data</span>
+        <span class="lg" style="margin-left:12px">优先级:</span>
+        <span class="chip s1"><span class="d"></span>P0 必须</span>
+        <span class="chip s2"><span class="d"></span>P1 重要</span>
+        <span class="chip s3"><span class="d"></span>P2 可延</span>
+        <span class="lg" style="margin-left:12px">估点: <span class="tag">SP = 理想人日</span></span>
+      </div>
+    </header>
+
+    <div class="wrap">
+
+      <!-- =============== E0 =============== -->
+      <section class="epic" id="e0">
+        <div class="epic-head"><span class="eid">E0</span><h2>基础设施与脚手架</h2><span class="cn">Infra & Scaffolding</span><span class="est">21 SP</span></div>
+        <p class="goal">搭起 monorepo、本地一键起栈、CI、共享库。让任何服务都能在统一约定下开发、运行、联调。</p>
+
+        <div class="task"><div class="th"><span class="tid">E0-1</span><span class="tt">Monorepo 与项目结构</span>
+          <div class="meta"><span class="chip infra"><span class="d"></span>infra</span><span class="chip s1"><span class="d"></span>P0</span><span class="pts">3 SP</span></div></div>
+          <div class="tb"><p>建立 monorepo：<code class="m">services/*</code> (各微服务) + <code class="m">web/</code> (Next.js) + <code class="m">packages/</code> (共享 schema)。统一 Python 包管理(uv/poetry)、lint(ruff)、格式化(black)。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>仓库可 clone 后一键安装依赖</li><li>各服务有统一目录约定 (app / api / adapters / tasks / tests)</li><li>pre-commit 钩子 (ruff + black + mypy) 通过</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: —</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E0-2</span><span class="tt">Docker Compose 本地栈</span>
+          <div class="meta"><span class="chip infra"><span class="d"></span>infra</span><span class="chip s1"><span class="d"></span>P0</span><span class="pts">5 SP</span></div></div>
+          <div class="tb"><p>compose 编排：postgres · redis · minio · mlflow · 各服务 · 1× gpu-worker(NVIDIA runtime)。qlib 数据卷在 data-service 与 worker 间共享挂载。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li><code class="m">docker compose up</code> 全部容器健康</li><li>gpu-worker 内 <code class="m">nvidia-smi</code> 可见 GPU</li><li>minio / mlflow / postgres 控制台可访问</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E0-1</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E0-3</span><span class="tt">共享数据契约 (Schema)</span>
+          <div class="meta"><span class="chip be"><span class="d"></span>backend</span><span class="chip s1"><span class="d"></span>P0</span><span class="pts">3 SP</span></div></div>
+          <div class="tb"><p>用 Pydantic 定义跨服务模型：<code class="m">Job</code>, <code class="m">ModelMeta</code>, <code class="m">Factor</code>, <code class="m">DataSource</code>, <code class="m">TrainMetric</code>。导出 OpenAPI → 生成前端 TS 类型。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>schema 单一真源，前后端共用</li><li>CI 自动生成 TS 类型到 <code class="m">web/types</code></li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E0-1</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E0-4</span><span class="tt">Celery + Redis 任务基座</span>
+          <div class="meta"><span class="chip be"><span class="d"></span>backend</span><span class="chip s1"><span class="d"></span>P0</span><span class="pts">5 SP</span></div></div>
+          <div class="tb"><p>统一任务库：Celery app、结果后端(Redis)、带资源标签的队列(<code class="m">cpu</code> / <code class="m">gpu</code>)、任务状态写 Postgres、WebSocket 进度推送的通用 helper <code class="m">push_progress()</code>。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>示例任务可 submit / 查询状态 / 取消</li><li>进度可经 WebSocket 实时收到</li><li>worker 崩溃后任务标记 failed 不丢</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E0-2</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E0-5</span><span class="tt">CI 流水线</span>
+          <div class="meta"><span class="chip infra"><span class="d"></span>infra</span><span class="chip s2"><span class="d"></span>P1</span><span class="pts">3 SP</span></div></div>
+          <div class="tb"><p>GitHub Actions：lint + 单测 + 构建镜像 + 生成 TS 类型。PR 必须绿灯。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>PR 触发 lint/test/build</li><li>镜像推送到 registry (tag = commit sha)</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E0-1</span></div></div></div>
+      </section>
+
+      <!-- =============== E1 =============== -->
+      <section class="epic" id="e1">
+        <div class="epic-head"><span class="eid">E1</span><h2>Data Service</h2><span class="cn">数据管理</span><span class="est">18 SP</span></div>
+        <p class="goal">包裹 <code class="m">qlib.data</code>，常驻在线；提供数据源管理、摄取、健康检查、特征读取 API。对应前端「数据管理」屏。</p>
+
+        <div class="task"><div class="th"><span class="tid">E1-1</span><span class="tt">qlib provider 封装与常驻初始化</span>
+          <div class="meta"><span class="chip be"><span class="d"></span>backend</span><span class="chip s1"><span class="d"></span>P0</span><span class="pts">3 SP</span></div></div>
+          <div class="tb"><p>FastAPI 启动时 <code class="m">qlib.init(region=cn)</code>；封装 <code class="m">D.features()/D.calendar()/D.instruments()</code> 为线程安全的读取接口，按 freq 维护 provider。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>服务启动即就绪，无每请求重复 init</li><li>并发读取无文件锁冲突</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E0-3</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E1-2</span><span class="tt">数据源 CRUD + 元数据</span>
+          <div class="meta"><span class="chip be"><span class="d"></span>backend</span><span class="chip s1"><span class="d"></span>P0</span><span class="pts">3 SP</span></div></div>
+          <div class="tb"><p><code class="m">GET /api/data/sources</code> 返回数据源(universe/freq/区间/条数/最后更新)。元数据入 Postgres。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>列表字段对齐前端「数据管理」表</li><li>含 instruments 数、日期范围、freq</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E1-1</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E1-3</span><span class="tt">异步摄取/同步任务</span>
+          <div class="meta"><span class="chip data"><span class="d"></span>data</span><span class="chip s1"><span class="d"></span>P0</span><span class="pts">5 SP</span></div></div>
+          <div class="tb"><p><code class="m">POST /sources/:id/sync</code> 投递 Celery 任务：拉取/转换为 qlib bin、更新元数据。复用 qlib <code class="m">dump_bin</code> 脚本逻辑。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>Sync 异步执行，前端可见 running → completed</li><li>失败有错误信息回传</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E1-2, E0-4</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E1-4</span><span class="tt">数据健康检查</span>
+          <div class="meta"><span class="chip data"><span class="d"></span>data</span><span class="chip s1"><span class="d"></span>P0</span><span class="pts">3 SP</span></div></div>
+          <div class="tb"><p>移植 qlib <code class="m">check_data_health</code>：缺口、停牌、异常值、最后更新时效。产出 healthy/stale 状态供前端 chip。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>返回 gaps 数、last_update、健康等级</li><li>前端展示 healthy/stale/warning chip</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E1-1</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E1-5</span><span class="tt">特征读取 API + 缓存</span>
+          <div class="meta"><span class="chip be"><span class="d"></span>backend</span><span class="chip s2"><span class="d"></span>P1</span><span class="pts">3 SP</span></div></div>
+          <div class="tb"><p>内部接口供 Feature/Backtest 服务读取因子数据；Redis 缓存表达式结果(键=表达式+区间+universe)。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>相同查询二次命中缓存</li><li>gRPC/HTTP 内部调用可用</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E1-1</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E1-6</span><span class="tt">单元/集成测试</span>
+          <div class="meta"><span class="chip be"><span class="d"></span>backend</span><span class="chip s2"><span class="d"></span>P1</span><span class="pts">1 SP</span></div></div>
+          <div class="tb"><p>用小型样本数据集 (csi300 子集) 跑通摄取→健康→读取链路。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>CI 中可跑，无需大数据卷</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E1-3, E1-4</span></div></div></div>
+      </section>
+
+      <!-- =============== E2 =============== -->
+      <section class="epic" id="e2">
+        <div class="epic-head"><span class="eid">E2</span><h2>Feature Service</h2><span class="cn">特征管理</span><span class="est">14 SP</span></div>
+        <p class="goal">因子库 + 表达式引擎 + IC/IR 检验。对应前端「特征管理 / Factor Lab」屏。</p>
+
+        <div class="task"><div class="th"><span class="tid">E2-1</span><span class="tt">Alpha158/360 因子目录</span>
+          <div class="meta"><span class="chip be"><span class="d"></span>backend</span><span class="chip s1"><span class="d"></span>P0</span><span class="pts">3 SP</span></div></div>
+          <div class="tb"><p>从 qlib handler 反射出因子清单：名称、qlib 表达式、分类。入库为可检索目录。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li><code class="m">GET /api/factors</code> 返回 Alpha158/360 全量</li><li>每项含表达式字符串</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E1-1</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E2-2</span><span class="tt">单因子 IC/IR 计算</span>
+          <div class="meta"><span class="chip be"><span class="d"></span>backend</span><span class="chip s1"><span class="d"></span>P0</span><span class="pts">5 SP</span></div></div>
+          <div class="tb"><p><code class="m">GET /api/factors/:id</code> 计算 IC、Rank IC、IR、月度 IC 序列(用 qlib 信号分析)。可异步缓存。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>返回 IC/IR + 月度 IC 数组</li><li>前端可渲染月度 IC 柱图</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E2-1, E1-5</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E2-3</span><span class="tt">自定义表达式校验</span>
+          <div class="meta"><span class="chip be"><span class="d"></span>backend</span><span class="chip s2"><span class="d"></span>P1</span><span class="pts">3 SP</span></div></div>
+          <div class="tb"><p>提交 qlib 表达式 → 安全解析校验 → 试算少量样本。为未来「因子创建」铺路。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>非法表达式返回明确错误</li><li>合法表达式返回样本预览</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E2-1</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E2-4</span><span class="tt">因子缓存与失效</span>
+          <div class="meta"><span class="chip be"><span class="d"></span>backend</span><span class="chip s2"><span class="d"></span>P1</span><span class="pts">2 SP</span></div></div>
+          <div class="tb"><p>IC 计算结果缓存；数据版本更新时按 universe 失效。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>重复请求走缓存</li><li>数据同步后缓存失效</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E2-2</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E2-5</span><span class="tt">测试</span>
+          <div class="meta"><span class="chip be"><span class="d"></span>backend</span><span class="chip s3"><span class="d"></span>P2</span><span class="pts">1 SP</span></div></div>
+          <div class="tb"><p>IC 计算结果与 qlib 原生 analysis 对拍一致。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>数值与 qlib 基准误差 &lt; 1e-6</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E2-2</span></div></div></div>
+      </section>
+
+      <!-- =============== E3 =============== -->
+      <section class="epic" id="e3">
+        <div class="epic-head"><span class="eid">E3</span><h2>Model Service</h2><span class="cn">模型管理</span><span class="est">13 SP</span></div>
+        <p class="goal">基于 MLflow 的模型注册/版本/对比。对应前端「模型管理」屏。</p>
+
+        <div class="task"><div class="th"><span class="tid">E3-1</span><span class="tt">MLflow 接入与注册封装</span>
+          <div class="meta"><span class="chip be"><span class="d"></span>backend</span><span class="chip s1"><span class="d"></span>P0</span><span class="pts">5 SP</span></div></div>
+          <div class="tb"><p>对接远端 MLflow(Postgres 后端 + MinIO artifact)。封装 <code class="m">register_model()</code>：保存 qlib 模型 + 指标 + 血缘(数据版本/config 哈希)。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>训练产物可注册成带版本的模型</li><li>artifact 落 MinIO，元数据落 MLflow</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E0-2</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E3-2</span><span class="tt">Model Zoo 列表 + 详情 API</span>
+          <div class="meta"><span class="chip be"><span class="d"></span>backend</span><span class="chip s1"><span class="d"></span>P0</span><span class="pts">3 SP</span></div></div>
+          <div class="tb"><p><code class="m">GET /api/models</code> + <code class="m">/:id</code>：类型、阶段(staging/prod)、Sharpe/IC/收益、训练区间、关联任务。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>字段对齐前端「模型管理」主从详情</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E3-1</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E3-3</span><span class="tt">阶段流转 + 版本对比</span>
+          <div class="meta"><span class="chip be"><span class="d"></span>backend</span><span class="chip s2"><span class="d"></span>P1</span><span class="pts">3 SP</span></div></div>
+          <div class="tb"><p>提升/下线模型阶段；两版本指标 diff。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>staging→prod 流转留痕</li><li>对比返回指标差异</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E3-2</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E3-4</span><span class="tt">测试</span>
+          <div class="meta"><span class="chip be"><span class="d"></span>backend</span><span class="chip s3"><span class="d"></span>P2</span><span class="pts">2 SP</span></div></div>
+          <div class="tb"><p>注册→查询→阶段流转往返测试。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>CI 用本地 MLflow 跑通</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E3-2</span></div></div></div>
+      </section>
+
+      <!-- =============== E4 =============== -->
+      <section class="epic" id="e4">
+        <div class="epic-head"><span class="eid">E4</span><h2>Training Service</h2><span class="cn">训练任务 (核心)</span><span class="est">26 SP</span></div>
+        <p class="goal">本期最核心、最具侵入性的一块：把 qrun 异步化、GPU 调度、训练实时进度/损失推送。对应「训练任务」屏。</p>
+
+        <div class="task"><div class="th"><span class="tid">E4-1</span><span class="tt">qrun 适配器 (异步包裹)</span>
+          <div class="meta"><span class="chip be"><span class="d"></span>backend</span><span class="chip s1"><span class="d"></span>P0</span><span class="pts">5 SP</span></div></div>
+          <div class="tb"><p>把 YAML config → <code class="m">init_instance_by_config</code> → <code class="m">R.start()</code> 训练 → 注册模型，包成 Celery 任务(见方案文档示例)。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>提交 YAML 即异步跑通一次 LightGBM_Alpha158 训练</li><li>产物自动注册到 Model Service</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E0-4, E3-1</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E4-2</span><span class="tt">训练回调钩子 (实时指标)</span>
+          <div class="meta"><span class="chip be"><span class="d"></span>backend</span><span class="chip s1"><span class="d"></span>P0</span><span class="pts">5 SP</span></div></div>
+          <div class="tb"><p><strong>关键侵入点</strong>：为 LightGBM 注入 <code class="m">callbacks</code>、为 PyTorch 系模型(LSTM/GATs)子类化注入 epoch hook，逐 epoch <code class="m">push_progress(loss, metric)</code>。不直接改 qlib 源码 (fork+patch / 子类)。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>前端可见逐 epoch 损失曲线实时更新</li><li>至少覆盖 1 个树模型 + 1 个神经网络模型</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E4-1</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E4-3</span><span class="tt">任务提交 / 查询 / 控制 API</span>
+          <div class="meta"><span class="chip be"><span class="d"></span>backend</span><span class="chip s1"><span class="d"></span>P0</span><span class="pts">3 SP</span></div></div>
+          <div class="tb"><p><code class="m">POST /api/training/jobs</code>(body=YAML)、<code class="m">GET /jobs</code>、<code class="m">DELETE /jobs/:id</code>(stop)、restart。幂等。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>队列状态 queued/running/completed/failed 正确流转</li><li>stop 能真正中断 worker</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E4-1</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E4-4</span><span class="tt">WebSocket 进度通道</span>
+          <div class="meta"><span class="chip be"><span class="d"></span>backend</span><span class="chip s1"><span class="d"></span>P0</span><span class="pts">3 SP</span></div></div>
+          <div class="tb"><p><code class="m">WS /ws/training/:id</code> 推送 epoch/loss/metric/日志行；断线重连补发最近状态。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>订阅后实时收到进度</li><li>刷新页面能恢复当前进度</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E4-2, E0-4</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E4-5</span><span class="tt">单 GPU 池调度</span>
+          <div class="meta"><span class="chip infra"><span class="d"></span>infra</span><span class="chip s1"><span class="d"></span>P0</span><span class="pts">5 SP</span></div></div>
+          <div class="tb"><p>GPU worker 上报利用率/显存/当前任务；调度器按显存 best-fit 选卡、排队；空闲回收。前端侧栏 GPU widget 数据源。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>多任务排队不超配显存</li><li><code class="m">GET /api/gpu</code> 返回各卡实时状态</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E4-3</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E4-6</span><span class="tt">日志采集与回放</span>
+          <div class="meta"><span class="chip be"><span class="d"></span>backend</span><span class="chip s2"><span class="d"></span>P1</span><span class="pts">3 SP</span></div></div>
+          <div class="tb"><p>训练 stdout/stderr 落盘 + 末 N 行经 WS 回放；完成后可下载完整日志。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>前端可查看任务日志</li><li>失败任务保留错误栈</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E4-4</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E4-7</span><span class="tt">端到端测试 (mini 训练)</span>
+          <div class="meta"><span class="chip be"><span class="d"></span>backend</span><span class="chip s2"><span class="d"></span>P1</span><span class="pts">2 SP</span></div></div>
+          <div class="tb"><p>用小样本 + 少 epoch 跑通 submit→进度→完成→注册全链路。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>CI 可跑(CPU 退化模式)</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E4-5</span></div></div></div>
+      </section>
+
+      <!-- =============== E5 =============== -->
+      <section class="epic" id="e5">
+        <div class="epic-head"><span class="eid">E5</span><h2>Gateway / Auth</h2><span class="cn">接入层</span><span class="est">13 SP</span></div>
+        <p class="goal">统一入口、认证、WebSocket 聚合。P1 只做最小可用，RBAC 细化留到 P4。</p>
+
+        <div class="task"><div class="th"><span class="tid">E5-1</span><span class="tt">API 网关 / BFF</span>
+          <div class="meta"><span class="chip be"><span class="d"></span>backend</span><span class="chip s1"><span class="d"></span>P0</span><span class="pts">5 SP</span></div></div>
+          <div class="tb"><p>FastAPI 网关：路由到各服务、聚合前端所需的复合接口、统一错误格式、限流。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>前端只对接网关一个 base URL</li><li>下游服务故障有降级/错误透传</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E1-2, E3-2, E4-3</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E5-2</span><span class="tt">认证 (JWT) + 最小 RBAC</span>
+          <div class="meta"><span class="chip be"><span class="d"></span>backend</span><span class="chip s1"><span class="d"></span>P0</span><span class="pts">3 SP</span></div></div>
+          <div class="tb"><p>登录签发 JWT；中间件校验；先两个角色 admin/viewer。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>未授权请求 401</li><li>viewer 不能提交训练/同步</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E5-1</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E5-3</span><span class="tt">WebSocket Hub</span>
+          <div class="meta"><span class="chip be"><span class="d"></span>backend</span><span class="chip s1"><span class="d"></span>P0</span><span class="pts">3 SP</span></div></div>
+          <div class="tb"><p>统一 WS 入口，按 topic(training/:id、gpu)订阅，鉴权后转发服务事件。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>前端单连接订阅多 topic</li><li>鉴权失败拒绝连接</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E4-4</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E5-4</span><span class="tt">审计日志</span>
+          <div class="meta"><span class="chip be"><span class="d"></span>backend</span><span class="chip s3"><span class="d"></span>P2</span><span class="pts">2 SP</span></div></div>
+          <div class="tb"><p>写操作(同步/提交训练/阶段流转)留痕到 Postgres。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>关键写操作可追溯到用户+时间</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E5-2</span></div></div></div>
+      </section>
+
+      <!-- =============== E6 =============== -->
+      <section class="epic" id="e6">
+        <div class="epic-head"><span class="eid">E6</span><h2>前端 · Research 四屏接真</h2><span class="cn">Frontend</span><span class="est">22 SP</span></div>
+        <p class="goal">把现有 Next.js 脚手架替换为 SQLib 设计系统，Research 四屏(数据/特征/模型/训练)从 mock 切到真实 API + WebSocket。</p>
+
+        <div class="task"><div class="th"><span class="tid">E6-1</span><span class="tt">设计系统接入 (替换 MUI)</span>
+          <div class="meta"><span class="chip fe"><span class="d"></span>frontend</span><span class="chip s1"><span class="d"></span>P0</span><span class="pts">5 SP</span></div></div>
+          <div class="tb"><p>引入 <code class="m">colors_and_type.css</code> tokens；从 UI Kit 移植 Sidebar/TopBar/KPI/Card/Chip/DataTable 为生产组件；Lucide 图标；保留红涨绿跌。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>全站走设计令牌，无 MUI 残留</li><li>组件与 UI Kit 视觉一致</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E0-1</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E6-2</span><span class="tt">数据层 (React Query + WS client)</span>
+          <div class="meta"><span class="chip fe"><span class="d"></span>frontend</span><span class="chip s1"><span class="d"></span>P0</span><span class="pts">3 SP</span></div></div>
+          <div class="tb"><p>封装 API client(用 E0-3 生成的 TS 类型)、React Query hooks、WebSocket 订阅 hook、JWT 注入。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>统一 hooks 拉数据/订阅实时流</li><li>401 自动跳登录</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E6-1, E5-2</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E6-3</span><span class="tt">数据管理屏接真</span>
+          <div class="meta"><span class="chip fe"><span class="d"></span>frontend</span><span class="chip s1"><span class="d"></span>P0</span><span class="pts">3 SP</span></div></div>
+          <div class="tb"><p>数据源表 + 健康 chip 接 E1；Sync 按钮触发任务并轮询/订阅状态。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>展示真实数据源 + 健康</li><li>Sync 可见 running→completed</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E6-2, E1-3</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E6-4</span><span class="tt">特征管理屏接真</span>
+          <div class="meta"><span class="chip fe"><span class="d"></span>frontend</span><span class="chip s2"><span class="d"></span>P1</span><span class="pts">3 SP</span></div></div>
+          <div class="tb"><p>因子列表 + 选中详情(表达式/IC/IR/月度 IC 柱图，ECharts)接 E2。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>月度 IC 柱图来自真实计算</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E6-2, E2-2</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E6-5</span><span class="tt">模型管理屏接真</span>
+          <div class="meta"><span class="chip fe"><span class="d"></span>frontend</span><span class="chip s2"><span class="d"></span>P1</span><span class="pts">3 SP</span></div></div>
+          <div class="tb"><p>Model Zoo 主从详情接 E3；阶段 chip、指标、版本对比。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>展示真实注册模型 + 阶段/指标</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E6-2, E3-2</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E6-6</span><span class="tt">训练任务屏接真 (实时)</span>
+          <div class="meta"><span class="chip fe"><span class="d"></span>frontend</span><span class="chip s1"><span class="d"></span>P0</span><span class="pts">5 SP</span></div></div>
+          <div class="tb"><p>任务队列 + 实时进度条 + 损失曲线(WS)；Stop/Restart/Start；侧栏 GPU widget 接 E4-5。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>损失曲线随训练实时更新</li><li>GPU widget 显示真实利用率</li><li>Stop 能中断任务</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E6-2, E4-4, E4-5</span></div></div></div>
+      </section>
+
+      <!-- =============== E7 =============== -->
+      <section class="epic" id="e7">
+        <div class="epic-head"><span class="eid">E7</span><h2>联调 / 可观测 / 验收</h2><span class="cn">Integration & Ops</span><span class="est">10 SP</span></div>
+        <p class="goal">把四服务 + 前端串成可演示的端到端 demo，加最小可观测，完成 P1 验收。</p>
+
+        <div class="task"><div class="th"><span class="tid">E7-1</span><span class="tt">端到端联调脚本/数据</span>
+          <div class="meta"><span class="chip infra"><span class="d"></span>infra</span><span class="chip s1"><span class="d"></span>P0</span><span class="pts">3 SP</span></div></div>
+          <div class="tb"><p>提供 seed 数据(csi300 子集) + 演示脚本：同步数据→看因子→提交训练→看模型。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>新环境 30 分钟内能复现 demo</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E6-6</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E7-2</span><span class="tt">可观测 (Prometheus + Grafana)</span>
+          <div class="meta"><span class="chip infra"><span class="d"></span>infra</span><span class="chip s2"><span class="d"></span>P1</span><span class="pts">3 SP</span></div></div>
+          <div class="tb"><p>各服务暴露 metrics；任务时长、队列深度、GPU 利用率面板。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>Grafana 看到任务/队列/GPU 指标</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E4-5</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E7-3</span><span class="tt">错误处理与重试加固</span>
+          <div class="meta"><span class="chip be"><span class="d"></span>backend</span><span class="chip s2"><span class="d"></span>P1</span><span class="pts">2 SP</span></div></div>
+          <div class="tb"><p>任务失败重试策略、WS 断线重连、下游超时降级统一处理。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>worker 重启不丢任务状态</li><li>前端断网恢复后自动重连</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E7-1</span></div></div></div>
+
+        <div class="task"><div class="th"><span class="tid">E7-4</span><span class="tt">P1 验收演示 + 文档</span>
+          <div class="meta"><span class="chip infra"><span class="d"></span>infra</span><span class="chip s1"><span class="d"></span>P0</span><span class="pts">2 SP</span></div></div>
+          <div class="tb"><p>对照 DoD 走查；录制/演示端到端；补 README 与 API 文档。</p>
+          <p class="ac">验收标准</p><ul class="ac-list"><li>DoD 全绿</li><li>API 文档(OpenAPI)可访问</li></ul>
+          <div style="margin-top:10px"><span class="dep">deps: E7-1</span></div></div></div>
+      </section>
+
+      <!-- =============== DoD =============== -->
+      <section class="epic" id="dod">
+        <div class="epic-head"><span class="eid">✓</span><h2>P1 验收标准</h2><span class="cn">Definition of Done</span></div>
+        <p class="goal">下列全部满足即 P1 完成，可进入 P2(回测与评估闭环)。</p>
+        <div class="task"><div class="tb" style="padding:6px 16px">
+          <table class="data">
+            <thead><tr><th>#</th><th>验收项</th><th>对应 Epic</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td><code class="m">docker compose up</code> 一键拉起全栈并健康</td><td>E0</td></tr>
+              <tr><td>2</td><td>数据管理屏展示真实数据源 + 健康，Sync 异步可见状态流转</td><td>E1 · E6</td></tr>
+              <tr><td>3</td><td>特征管理屏展示 Alpha158/360 因子 + 真实 IC/IR + 月度 IC 图</td><td>E2 · E6</td></tr>
+              <tr><td>4</td><td>提交一次 qrun 训练，<strong>损失曲线随训练实时更新</strong>，可 Stop</td><td>E4 · E6</td></tr>
+              <tr><td>5</td><td>训练产物自动注册到 MLflow，模型管理屏可见版本/阶段/指标</td><td>E3 · E6</td></tr>
+              <tr><td>6</td><td>侧栏 GPU widget 显示真实利用率；多任务排队不超配显存</td><td>E4</td></tr>
+              <tr><td>7</td><td>前端经网关单入口，JWT 鉴权，viewer 不能写</td><td>E5</td></tr>
+              <tr><td>8</td><td>端到端 demo 30 分钟可复现；Grafana 看到任务/GPU 指标</td><td>E7</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+
+        <div class="callout">
+          <span class="ct">建议执行顺序 (2 人并行)</span>
+          <strong>第 1 周</strong> E0 全量 + E1 起步 → <strong>第 2 周</strong> E1 完成 · E4-1/4-2(回调钩子先行验证) · E3-1 →
+          <strong>第 3 周</strong> E4 调度/WS · E2 · E5 网关 → <strong>第 4 周</strong> E6 前端接真 · E7 联调验收。
+          <br/>风险最高的是 <strong>E4-2 训练回调钩子</strong>，建议第 2 周最先打通一个模型验证可行性。
+        </div>
+      </section>
+
+    </div>
+
+    <div class="footer">
+      <span>SQLib · P1 开发任务清单</span><span class="dot"></span>
+      <span>8 Epics · 41 Tasks · ~118 SP · ~4 周</span><span class="dot"></span>
+      <span class="mono" style="font-family:var(--font-mono)">v0.1</span>
+    </div>
+  </main>
+</div>
+
+<script>
+  const links = Array.from(document.querySelectorAll('.toc a.nav'));
+  const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) {
+      links.forEach(l => l.classList.remove('active'));
+      const a = map.get(e.target.id); if (a) a.classList.add('active');
+    }});
+  }, { rootMargin: '-8% 0px -85% 0px', threshold: 0 });
+  document.querySelectorAll('section.epic[id]').forEach(s => obs.observe(s));
+  links.forEach(a => a.addEventListener('click', (ev) => {
+    ev.preventDefault();
+    document.getElementById(a.getAttribute('href').slice(1)).scrollIntoView({ behavior:'smooth', block:'start' });
+  }));
+</script>
+</body>
+</html>

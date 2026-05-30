@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SQLib · 功能与设计方案 (Functionality & Architecture Proposal)</title>
+<link rel="stylesheet" href="../design-system/project/colors_and_type.css" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--bg-4); border-radius: 6px; border: 2px solid var(--bg-0); }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  body { background: var(--bg-0); color: var(--fg-1); font: var(--text-body);
+    font-feature-settings: 'tnum' 1; -webkit-font-smoothing: antialiased; }
+
+  .layout { display: grid; grid-template-columns: 256px 1fr; min-height: 100vh; }
+
+  /* ---- Sidebar TOC ---- */
+  .toc { background: var(--bg-1); border-right: 1px solid var(--line-1);
+    position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 20px 14px; }
+  .toc .brand { display: flex; align-items: center; gap: 11px; padding: 4px 8px 18px; }
+  .toc .brand img { width: 32px; height: 32px; }
+  .toc .brand .wm { font: 600 19px/1 var(--font-display); letter-spacing: -.5px; }
+  .toc .brand .wm b { color: var(--accent-bright); }
+  .toc .grp { font: var(--text-caption); letter-spacing: .08em; text-transform: uppercase;
+    color: var(--fg-3); padding: 16px 10px 6px; }
+  .toc a { display: block; padding: 7px 11px; border-radius: var(--r-md); color: var(--fg-2);
+    font: var(--text-body-sm); font-weight: 500; text-decoration: none; transition: all var(--dur) var(--ease); }
+  .toc a:hover { background: var(--bg-3); color: var(--fg-1); }
+  .toc a.active { background: var(--accent-ghost); color: var(--accent-bright); }
+  .toc .meta { margin-top: 20px; padding: 12px 11px; border-top: 1px solid var(--line-1);
+    font: var(--text-caption); color: var(--fg-3); line-height: 1.8; }
+  .toc .meta b { color: var(--fg-2); font-weight: 600; }
+
+  /* ---- Main ---- */
+  .main { min-width: 0; }
+  .hero { padding: 64px 56px 48px; border-bottom: 1px solid var(--line-1);
+    background:
+      radial-gradient(900px 300px at 12% -10%, rgba(59,130,246,.10), transparent 70%),
+      var(--bg-0); }
+  .hero .eyebrow { font: var(--text-label); letter-spacing: .14em; text-transform: uppercase;
+    color: var(--accent-bright); }
+  .hero h1 { font: var(--text-display); letter-spacing: -.02em; margin: 14px 0 12px; max-width: 16ch; }
+  .hero p { font: 400 16px/1.6 var(--font-sans); color: var(--fg-2); max-width: 70ch; margin: 0; }
+  .hero .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+
+  .wrap { padding: 0 56px 80px; max-width: 1180px; }
+  section { padding-top: 56px; scroll-margin-top: 20px; }
+  section > .sec-no { font: var(--text-mono); color: var(--accent); font-size: 12px; letter-spacing: .1em; }
+  section > h2 { font: var(--text-h1); letter-spacing: -.015em; margin: 6px 0 8px; }
+  section > .lead { font: 400 15px/1.65 var(--font-sans); color: var(--fg-2); max-width: 76ch; margin: 0 0 24px; }
+  h3.sub { font: var(--text-h3); margin: 32px 0 12px; color: var(--fg-1); }
+  p { line-height: 1.65; color: var(--fg-2); }
+  p strong, li strong { color: var(--fg-1); font-weight: 600; }
+  a.inline { color: var(--accent-bright); text-decoration: none; border-bottom: 1px solid var(--accent-dim); }
+
+  /* ---- Cards & grids ---- */
+  .card { background: var(--bg-2); border: 1px solid var(--line-2); border-radius: var(--r-lg); }
+  .card-head { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line-1); }
+  .card-head h3 { font: var(--text-h3); margin: 0; }
+  .card-head .meta { margin-left: auto; font: var(--text-mono); font-size: 12px; color: var(--fg-3); }
+  .card-body { padding: 18px; }
+  .grid { display: grid; gap: 14px; }
+  .g2 { grid-template-columns: 1fr 1fr; }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 1080px) { .g3, .g4 { grid-template-columns: 1fr 1fr; } }
+
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: var(--r-pill);
+    font: var(--text-caption); font-weight: 600; }
+  .chip .d { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .chip.accent { background: var(--accent-ghost); color: var(--accent-bright); }
+  .chip.cyan { background: var(--cyan-ghost); color: var(--cyan); }
+  .chip.green { background: var(--status-success-ghost); color: var(--status-success); }
+  .chip.amber { background: var(--gpu-ghost); color: var(--gpu); }
+  .chip.red { background: var(--up-ghost); color: var(--up); }
+  .chip.grey { background: var(--bg-3); color: var(--fg-2); }
+
+  .tag { font-family: var(--font-mono); font-size: 11px; padding: 2px 7px; border-radius: var(--r-sm);
+    background: var(--bg-3); color: var(--fg-2); border: 1px solid var(--line-1); }
+
+  /* ---- Module card ---- */
+  .mod { background: var(--bg-2); border: 1px solid var(--line-2); border-radius: var(--r-lg); padding: 16px 18px;
+    transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease); }
+  .mod:hover { border-color: var(--line-3); background: var(--bg-3); }
+  .mod .ic { width: 34px; height: 34px; border-radius: var(--r-md); display: grid; place-items: center;
+    background: var(--accent-ghost); color: var(--accent-bright); margin-bottom: 12px; }
+  .mod .ic svg { width: 18px; height: 18px; }
+  .mod h4 { font: var(--text-h3); font-size: 15px; margin: 0 0 2px; }
+  .mod .cn { font: var(--text-body-sm); color: var(--fg-3); margin-bottom: 8px; }
+  .mod p { font: var(--text-body-sm); color: var(--fg-2); margin: 0 0 10px; line-height: 1.55; }
+  .mod .svc { font-family: var(--font-mono); font-size: 11px; color: var(--accent-bright); }
+
+  /* ---- Tables ---- */
+  table.data { width: 100%; border-collapse: collapse; font: var(--text-body-sm); }
+  table.data thead th { font: var(--text-label); letter-spacing: .04em; text-transform: uppercase;
+    color: var(--fg-2); text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line-2); }
+  table.data tbody td { padding: 10px 14px; border-bottom: 1px solid var(--line-1); color: var(--fg-1);
+    vertical-align: top; }
+  table.data tbody tr:last-child td { border-bottom: 0; }
+  table.data tbody tr:hover { background: var(--bg-3); }
+  table.data code, code.m { font-family: var(--font-mono); font-size: 12px; color: var(--cyan);
+    background: var(--bg-1); padding: 1px 6px; border-radius: var(--r-sm); border: 1px solid var(--line-1); }
+  .method { font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 7px;
+    border-radius: var(--r-sm); }
+  .method.get { background: var(--status-success-ghost); color: var(--status-success); }
+  .method.post { background: var(--accent-ghost); color: var(--accent-bright); }
+  .method.ws { background: var(--cyan-ghost); color: var(--cyan); }
+  .method.del { background: var(--up-ghost); color: var(--up); }
+
+  /* ---- Architecture diagram ---- */
+  .arch { display: flex; flex-direction: column; gap: 14px; }
+  .tier { border: 1px solid var(--line-2); border-radius: var(--r-lg); padding: 14px 16px; position: relative;
+    background: var(--bg-1); }
+  .tier > .tlabel { position: absolute; top: -9px; left: 16px; background: var(--bg-0); padding: 0 8px;
+    font: var(--text-caption); letter-spacing: .06em; text-transform: uppercase; color: var(--fg-3); }
+  .tier .row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .node { flex: 1; min-width: 140px; background: var(--bg-2); border: 1px solid var(--line-2);
+    border-radius: var(--r-md); padding: 11px 13px; }
+  .node .nt { font: var(--text-body-sm); font-weight: 600; color: var(--fg-1); }
+  .node .nd { font: var(--text-caption); color: var(--fg-3); margin-top: 3px; font-family: var(--font-mono); }
+  .node.accent { border-color: rgba(59,130,246,.4); background: linear-gradient(180deg, var(--accent-ghost), var(--bg-2)); }
+  .node.gpu { border-color: rgba(245,166,35,.35); }
+  .node.gpu .nd { color: var(--gpu); }
+  .node.store { border-color: rgba(34,211,238,.3); }
+  .flowdown { text-align: center; color: var(--fg-3); font-family: var(--font-mono); font-size: 16px; margin: -4px 0; }
+
+  /* ---- Callout ---- */
+  .callout { border-left: 2px solid var(--accent); background: var(--accent-ghost); border-radius: var(--r-sm);
+    padding: 14px 18px; margin: 18px 0; font: var(--text-body-sm); color: var(--fg-1); line-height: 1.6; }
+  .callout.warn { border-color: var(--gpu); background: var(--gpu-ghost); }
+  .callout .ct { font-weight: 700; color: var(--fg-1); display: block; margin-bottom: 4px; }
+
+  ul.clean { list-style: none; padding: 0; margin: 0; }
+  ul.clean li { padding: 8px 0 8px 22px; position: relative; border-bottom: 1px solid var(--line-1);
+    font: var(--text-body-sm); color: var(--fg-2); line-height: 1.55; }
+  ul.clean li:last-child { border-bottom: 0; }
+  ul.clean li::before { content: "→"; position: absolute; left: 0; color: var(--accent); font-family: var(--font-mono); }
+
+  pre.code { background: var(--bg-1); border: 1px solid var(--line-2); border-radius: var(--r-lg);
+    padding: 16px 18px; overflow-x: auto; font: var(--text-mono); font-size: 12.5px; line-height: 1.7;
+    color: var(--fg-1); margin: 14px 0; }
+  pre.code .k { color: var(--accent-bright); }
+  pre.code .s { color: var(--down-bright); }
+  pre.code .c { color: var(--fg-3); }
+  pre.code .n { color: var(--gpu); }
+
+  /* ---- Roadmap ---- */
+  .phase { display: grid; grid-template-columns: 120px 1fr; gap: 18px; padding: 18px 0; border-bottom: 1px solid var(--line-1); }
+  .phase:last-child { border-bottom: 0; }
+  .phase .pn { font: var(--text-h3); color: var(--accent-bright); }
+  .phase .pn small { display: block; font: var(--text-caption); color: var(--fg-3); font-family: var(--font-mono); margin-top: 4px; }
+  .phase .pb h4 { margin: 0 0 6px; font: var(--text-h3); font-size: 15px; }
+  .phase .pb p { margin: 0 0 8px; font: var(--text-body-sm); }
+
+  .footer { padding: 32px 56px; border-top: 1px solid var(--line-1); color: var(--fg-3); font: var(--text-caption);
+    display: flex; gap: 16px; align-items: center; }
+  .footer .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--fg-3); }
+</style>
+</head>
+<body class="sq-root">
+<div class="layout">
+
+  <!-- ===================== TOC ===================== -->
+  <nav class="toc">
+    <div class="brand">
+      <img src="../design-system/project/assets/logo-mark.svg" alt="SQLib" />
+      <span class="wm">SQ<b>Lib</b></span>
+    </div>
+
+    <div class="grp">方案 Proposal</div>
+    <a href="#overview" class="active">概述 Overview</a>
+    <a href="#goals">设计目标 Goals</a>
+
+    <div class="grp">架构 Architecture</div>
+    <a href="#topology">系统拓扑 Topology</a>
+    <a href="#qlib-refactor">qlib 服务化改造</a>
+    <a href="#services">微服务拆分 Services</a>
+    <a href="#jobs">任务调度与 GPU</a>
+    <a href="#data-flow">数据流 Pipeline</a>
+
+    <div class="grp">产品 Product</div>
+    <a href="#modules">功能模块 Modules</a>
+    <a href="#api">API 设计</a>
+    <a href="#frontend">前端架构</a>
+
+    <div class="grp">交付 Delivery</div>
+    <a href="#stack">技术栈 Stack</a>
+    <a href="#deploy">部署 Deployment</a>
+    <a href="#roadmap">路线图 Roadmap</a>
+
+    <div class="meta">
+      <b>SQLib</b><br/>
+      A-share 量化交易 & 资金池管理<br/>
+      Built on Microsoft qlib<br/>
+      <span class="tag" style="margin-top:8px;display:inline-block">v0.1 · 设计稿</span>
+    </div>
+  </nav>
+
+  <!-- ===================== MAIN ===================== -->
+  <main class="main">
+
+    <header class="hero">
+      <div class="eyebrow">Functionality & Architecture Proposal · 功能与设计方案</div>
+      <h1>把 qlib 变成一个可运营的量化交易平台</h1>
+      <p>
+        本方案基于 SQLib 前端设计系统与 Microsoft qlib 开源研究库，规划一个面向 A 股、
+        GPU 加速的 <strong>量化交易 & 资金池(资金池)管理 Web 系统</strong>。核心思路是对 qlib 做
+        <strong>服务化 (servitization)</strong> 与 <strong>解耦 (decoupling)</strong>：把它从「脚本驱动的研究库」
+        改造成「以 API 驱动的在线服务集群」，让数据、特征、模型、训练、回测、实盘交易
+        都能被前端控制台统一编排和监控。
+      </p>
+      <div class="pills">
+        <span class="chip accent"><span class="d"></span>qlib 服务化</span>
+        <span class="chip cyan"><span class="d"></span>微服务解耦</span>
+        <span class="chip amber"><span class="d"></span>GPU 训练调度</span>
+        <span class="chip green"><span class="d"></span>资金池实盘</span>
+        <span class="chip red"><span class="d"></span>红涨绿跌 (A股惯例)</span>
+      </div>
+    </header>
+
+    <div class="wrap">
+
+      <!-- ============ OVERVIEW ============ -->
+      <section id="overview">
+        <div class="sec-no">01</div>
+        <h2>概述 Overview</h2>
+        <p class="lead">
+          qlib 是一个优秀的 AI 量化<strong>研究</strong>框架，但它本质上是「单机、脚本、离线」的：
+          数据靠本地二进制文件，工作流靠 <code class="m">qrun config.yaml</code> 一次性执行，模型与回测结果散落在文件系统里。
+          要支撑一个团队<strong>运营真实资金池</strong>，必须把这套研究流水线包装成一个长期在线、可观测、可协作的平台。
+        </p>
+
+        <div class="grid g3" style="margin-top:8px">
+          <div class="card"><div class="card-body">
+            <span class="chip grey" style="margin-bottom:10px"><span class="d"></span>现状 As-is</span>
+            <h4 style="margin:0 0 8px;font:var(--text-h3);font-size:15px">qlib = 研究库</h4>
+            <p style="font:var(--text-body-sm);margin:0">单机执行、YAML 脚本、本地 <code class="m">.bin</code> 数据、结果存文件；
+            无多用户、无在线 API、无任务编排、无实盘闭环。</p>
+          </div></div>
+          <div class="card"><div class="card-body">
+            <span class="chip accent" style="margin-bottom:10px"><span class="d"></span>改造 Refactor</span>
+            <h4 style="margin:0 0 8px;font:var(--text-h3);font-size:15px">服务化 + 解耦</h4>
+            <p style="font:var(--text-body-sm);margin:0">把 qlib 的 data / handler / model / workflow 拆成独立服务，
+            统一用 REST + WebSocket 暴露，异步任务进消息队列，状态进数据库。</p>
+          </div></div>
+          <div class="card"><div class="card-body">
+            <span class="chip green" style="margin-bottom:10px"><span class="d"></span>目标 To-be</span>
+            <h4 style="margin:0 0 8px;font:var(--text-h3);font-size:15px">SQLib = 运营平台</h4>
+            <p style="font:var(--text-body-sm);margin:0">从数据 → 特征 → 模型 → 训练 → 回测 → 策略 → 实盘资金池
+            的全生命周期，在一个深色 quant terminal 控制台里被编排与监控。</p>
+          </div></div>
+        </div>
+
+        <div class="callout">
+          <span class="ct">设计前提</span>
+          前端不必拘泥于 qlib 原有形态（脚手架仅是 Next.js + MUI 占位）。本方案沿用 SQLib 设计系统的
+          <strong>深色 quant terminal</strong> 风格，并贯彻 A 股惯例 <strong>红涨绿跌</strong>。
+          后端则以「最小侵入 qlib、最大复用其算法」为原则——包裹而非重写。
+        </div>
+      </section>
+
+      <!-- ============ GOALS ============ -->
+      <section id="goals">
+        <div class="sec-no">02</div>
+        <h2>设计目标 Goals</h2>
+        <p class="lead">围绕「让研究流水线变成可运营资金池」，确立六条硬性目标。</p>
+        <div class="grid g3">
+          <div class="mod"><div class="ic">◰</div><h4>服务化</h4><div class="cn">Servitization</div>
+            <p>qlib 各能力以独立服务 + API 形式常驻在线，可被前端、定时任务、外部系统调用。</p></div>
+          <div class="mod"><div class="ic">⛓</div><h4>解耦</h4><div class="cn">Decoupling</div>
+            <p>数据 / 特征 / 模型 / 训练 / 回测 / 交易彼此独立部署、独立伸缩、独立迭代。</p></div>
+          <div class="mod"><div class="ic">⚡</div><h4>异步可观测</h4><div class="cn">Async & Observable</div>
+            <p>训练/回测为长任务，进队列异步执行；进度、日志、指标实时回流前端。</p></div>
+          <div class="mod"><div class="ic">▤</div><h4>GPU 调度</h4><div class="cn">GPU Scheduling</div>
+            <p>统一的 GPU worker 池，按显存/卡数排队、抢占、复用，监控利用率。</p></div>
+          <div class="mod"><div class="ic">↻</div><h4>实盘闭环</h4><div class="cn">Live Loop</div>
+            <p>模型信号 → 策略 → 风控 → 订单执行 → 资金池 NAV，形成可监控闭环。</p></div>
+          <div class="mod"><div class="ic">⌥</div><h4>可复现/可版本</h4><div class="cn">Reproducible</div>
+            <p>数据版本、配置版本(qrun YAML)、模型版本全部可追溯、可对比、可回滚。</p></div>
+        </div>
+      </section>
+
+      <!-- ============ TOPOLOGY ============ -->
+      <section id="topology">
+        <div class="sec-no">03</div>
+        <h2>系统拓扑 Topology</h2>
+        <p class="lead">
+          四层结构：前端控制台 → API 网关/BFF → 领域微服务 → qlib 内核与基础设施。
+          长任务通过消息队列下发到 GPU/CPU worker，状态与产物落到统一存储层。
+        </p>
+
+        <div class="arch">
+          <div class="tier">
+            <span class="tlabel">① 前端 · Web Console (Next.js)</span>
+            <div class="row">
+              <div class="node accent"><div class="nt">资金池 / 实盘 / 策略</div><div class="nd">Trading</div></div>
+              <div class="node accent"><div class="nt">数据 / 特征 / 模型 / 训练</div><div class="nd">Research</div></div>
+              <div class="node accent"><div class="nt">回测 / 收益损失 / 评估</div><div class="nd">Backtest</div></div>
+              <div class="node accent"><div class="nt">配置 / 风控 / 告警</div><div class="nd">System</div></div>
+            </div>
+          </div>
+          <div class="flowdown">▼ &nbsp; REST + WebSocket (实时进度/行情/日志)</div>
+
+          <div class="tier">
+            <span class="tlabel">② 接入层 · API Gateway / BFF</span>
+            <div class="row">
+              <div class="node"><div class="nt">认证 · RBAC</div><div class="nd">JWT / OAuth2</div></div>
+              <div class="node"><div class="nt">API 网关</div><div class="nd">路由 · 限流 · 聚合</div></div>
+              <div class="node"><div class="nt">WebSocket Hub</div><div class="nd">订阅 · 推送</div></div>
+              <div class="node"><div class="nt">审计日志</div><div class="nd">操作留痕</div></div>
+            </div>
+          </div>
+          <div class="flowdown">▼ &nbsp; gRPC / HTTP 内部调用</div>
+
+          <div class="tier">
+            <span class="tlabel">③ 领域微服务 · Domain Services (qlib 包裹层)</span>
+            <div class="row">
+              <div class="node"><div class="nt">Data Service</div><div class="nd">qlib.data</div></div>
+              <div class="node"><div class="nt">Feature Service</div><div class="nd">Alpha158/360</div></div>
+              <div class="node"><div class="nt">Model Service</div><div class="nd">Model Zoo + Registry</div></div>
+              <div class="node"><div class="nt">Training Service</div><div class="nd">qrun / RL·SL</div></div>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <div class="node"><div class="nt">Backtest Service</div><div class="nd">report / analysis</div></div>
+              <div class="node"><div class="nt">Strategy Service</div><div class="nd">TopkDropout…</div></div>
+              <div class="node"><div class="nt">Trading Service</div><div class="nd">资金池 / 订单执行</div></div>
+              <div class="node"><div class="nt">Risk Service</div><div class="nd">敞口 / 止损</div></div>
+            </div>
+          </div>
+          <div class="flowdown">▼ &nbsp; 任务投递 (Celery / RQ over Redis·RabbitMQ) &nbsp; ▲ &nbsp; 结果回写</div>
+
+          <div class="tier">
+            <span class="tlabel">④ 执行与基础设施 · Workers + Infra</span>
+            <div class="row">
+              <div class="node gpu"><div class="nt">GPU Worker Pool</div><div class="nd">训练 · 推理 (CUDA)</div></div>
+              <div class="node"><div class="nt">CPU Worker Pool</div><div class="nd">回测 · 数据 ETL</div></div>
+              <div class="node store"><div class="nt">Data Lake</div><div class="nd">qlib bin · Parquet · MinIO</div></div>
+              <div class="node store"><div class="nt">Model Registry</div><div class="nd">MLflow · 对象存储</div></div>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <div class="node store"><div class="nt">PostgreSQL</div><div class="nd">元数据 · 任务 · 资金池账本</div></div>
+              <div class="node store"><div class="nt">Redis</div><div class="nd">队列 · 缓存 · 实时行情</div></div>
+              <div class="node store"><div class="nt">TSDB</div><div class="nd">NAV·指标时序 (可选)</div></div>
+              <div class="node"><div class="nt">行情/券商接入</div><div class="nd">Market · Broker API</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ QLIB REFACTOR ============ -->
+      <section id="qlib-refactor">
+        <div class="sec-no">04</div>
+        <h2>qlib 服务化改造</h2>
+        <p class="lead">
+          改造原则：<strong>包裹而非重写</strong>。保留 qlib 的算法内核（数据表达式引擎、Alpha158/360、Model Zoo、回测器），
+          在其外围补齐「在线服务」缺失的能力。下面列出关键改造点与改造前后对照。
+        </p>
+
+        <div class="card" style="margin-bottom:18px"><div style="overflow-x:auto">
+          <table class="data">
+            <thead><tr><th>关注点</th><th>qlib 原生 (脚本/单机)</th><th>SQLib 改造 (服务/在线)</th></tr></thead>
+            <tbody>
+              <tr><td><strong>初始化</strong></td><td><code class="m">qlib.init()</code> 每脚本一次，进程级全局状态</td><td>Data Service 进程常驻；按 region/freq 维护 provider 实例池，请求级隔离</td></tr>
+              <tr><td><strong>工作流</strong></td><td><code class="m">qrun workflow.yaml</code> 阻塞式一次性运行</td><td>YAML → 任务对象入库 → 异步 worker 执行；可排队、取消、重试、查进度</td></tr>
+              <tr><td><strong>数据访问</strong></td><td>本地 <code class="m">.bin</code> + 表达式缓存，文件锁</td><td>Data Service 封装 <code class="m">D.features()</code>，加 REST + 缓存 + 数据版本/健康检查</td></tr>
+              <tr><td><strong>模型</strong></td><td><code class="m">pickle</code> dump 到本地目录</td><td>Model Registry (MLflow)：版本、指标、阶段(staging/prod)、血缘</td></tr>
+              <tr><td><strong>实验记录</strong></td><td><code class="m">R.start()</code> + MLflow 本地文件后端</td><td>MLflow 远端 + Postgres，前端可查可比可视化</td></tr>
+              <tr><td><strong>回测</strong></td><td>函数内联，返回 DataFrame</td><td>Backtest Service 异步执行，产物(净值/持仓/指标)结构化入库供前端渲染</td></tr>
+              <tr><td><strong>实盘</strong></td><td>无（仅 <code class="m">OnlineManager</code> 模拟轮动）</td><td>Trading Service：对接券商/行情，信号→订单→成交→资金池账本</td></tr>
+              <tr><td><strong>多用户</strong></td><td>无概念</td><td>RBAC、项目/资金池隔离、操作审计</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+
+        <h3 class="sub">改造手法：用「适配器」包裹 qlib</h3>
+        <p>每个领域服务内部都是一层薄适配器 (Adapter)，把 qlib 的同步 Python API 转成「可排队、可取消、可上报进度」的任务。示意：</p>
+        <pre class="code"><span class="c"># training_service/runner.py —— 把 qrun 包成异步任务，复用 qlib 原生能力</span>
+<span class="k">from</span> qlib.workflow <span class="k">import</span> R
+<span class="k">from</span> qlib.utils <span class="k">import</span> init_instance_by_config
+<span class="k">from</span> qlib.workflow.task.gen <span class="k">import</span> task_generator
+
+<span class="k">@celery.task</span>(bind=<span class="n">True</span>)
+<span class="k">def</span> <span class="n">run_training</span>(self, task_id, qrun_yaml):
+    cfg = load_yaml(qrun_yaml)                 <span class="c"># 来自前端「配置管理」的 YAML</span>
+    update_status(task_id, <span class="s">"running"</span>, gpu=pick_gpu())
+
+    <span class="k">with</span> R.start(experiment_name=cfg[<span class="s">"experiment"</span>]):
+        model   = init_instance_by_config(cfg[<span class="s">"model"</span>])      <span class="c"># LightGBM/LSTM/GATs…</span>
+        dataset = init_instance_by_config(cfg[<span class="s">"dataset"</span>])    <span class="c"># Alpha158/360 handler</span>
+
+        <span class="k">for</span> epoch, metric <span class="k">in</span> train_with_callback(model, dataset):
+            push_ws(task_id, {<span class="s">"epoch"</span>: epoch, <span class="s">"loss"</span>: metric.loss})  <span class="c"># 实时回前端</span>
+
+        R.save_objects(model=model)            <span class="c"># → Model Registry</span>
+        register_model(task_id, R.get_recorder())
+    update_status(task_id, <span class="s">"completed"</span>)</pre>
+
+        <div class="callout warn">
+          <span class="ct">关键解耦点：训练回调钩子</span>
+          qlib 的 trainer 默认「跑完才返回」。要做到前端实时进度/损失曲线，需要为各模型注入
+          <strong>训练回调</strong>（LightGBM 的 <code class="m">callbacks</code>、PyTorch 模型的 epoch hook），
+          把中间指标 push 到 WebSocket。这是「研究库 → 在线服务」最核心的一处侵入式改造，
+          建议以 fork + patch 或子类化方式实现，避免直接改 qlib 源码。
+        </div>
+      </section>
+
+      <!-- ============ SERVICES ============ -->
+      <section id="services">
+        <div class="sec-no">05</div>
+        <h2>微服务拆分 Services</h2>
+        <p class="lead">八个领域服务，每个对应 qlib 的一个概念域，独立部署、独立伸缩。</p>
+        <div class="card"><div style="overflow-x:auto">
+          <table class="data">
+            <thead><tr><th>服务</th><th>职责</th><th>qlib 对应</th><th>伸缩特征</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Data Service</strong></td><td>行情接入、清洗、版本化、健康检查、特征数据读取</td><td><code class="m">qlib.data</code></td><td>I/O 密集 · 多副本只读</td></tr>
+              <tr><td><strong>Feature Service</strong></td><td>因子库、表达式引擎、IC/IR 计算、因子检验</td><td>Alpha158/360, expression</td><td>CPU · 缓存友好</td></tr>
+              <tr><td><strong>Model Service</strong></td><td>模型注册/版本/对比、部署到 staging/prod</td><td>Model Zoo + MLflow</td><td>轻量 · 元数据为主</td></tr>
+              <tr><td><strong>Training Service</strong></td><td>提交/排队/监控训练任务，GPU 编排</td><td><code class="m">qrun</code>, trainer</td><td>调度器 · 派发到 GPU 池</td></tr>
+              <tr><td><strong>Backtest Service</strong></td><td>组合回测、信号分析、风险指标、归因</td><td>report / analysis</td><td>CPU 密集 · 可并行多任务</td></tr>
+              <tr><td><strong>Strategy Service</strong></td><td>策略实例、资金分配、参数版本、上/下线</td><td>strategy (TopkDropout…)</td><td>有状态 · 常驻</td></tr>
+              <tr><td><strong>Trading Service</strong></td><td>资金池账本、持仓、订单执行、成交回报</td><td>(新增, 对接券商)</td><td>有状态 · 高可用</td></tr>
+              <tr><td><strong>Risk Service</strong></td><td>敞口/集中度限额、止损/熔断、合规校验、告警</td><td>(新增)</td><td>规则引擎 · 低延迟</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+
+        <h3 class="sub">服务间协作（实盘闭环）</h3>
+        <pre class="code"><span class="c">// 一次盘中再平衡的服务协作链路</span>
+Model Service   ──最新预测分数──▶  Strategy Service
+Strategy Service ──目标持仓──────▶  Risk Service        <span class="c">// 敞口/限额校验</span>
+Risk Service    ──放行/拒绝──────▶  Trading Service     <span class="c">// 生成订单</span>
+Trading Service ──下单/成交──────▶  Broker API
+Broker API      ──成交回报──────▶  Trading Service     <span class="c">// 更新资金池 NAV/持仓</span>
+Trading Service ──事件──────────▶  WebSocket Hub ──▶ 前端实盘屏 (红绿闪烁)</pre>
+      </section>
+
+      <!-- ============ JOBS ============ -->
+      <section id="jobs">
+        <div class="sec-no">06</div>
+        <h2>任务调度与 GPU</h2>
+        <p class="lead">训练与回测是「长任务」，必须异步化并接入统一 GPU 调度，前端只负责提交与观测。</p>
+        <div class="grid g2">
+          <div class="card"><div class="card-head"><h3>任务生命周期</h3></div><div class="card-body">
+            <ul class="clean">
+              <li><strong>submit</strong> — 前端提交配置 → 生成 task 记录 (Postgres)，状态 <span class="chip grey"><span class="d"></span>queued</span></li>
+              <li><strong>schedule</strong> — 调度器按 GPU 显存/卡数需求选 worker，抢占或排队</li>
+              <li><strong>run</strong> — worker 拉起，状态 <span class="chip accent"><span class="d"></span>running</span>，逐 epoch push 进度/损失</li>
+              <li><strong>finish</strong> — 产物入 Registry，状态 <span class="chip green"><span class="d"></span>completed</span> / <span class="chip red"><span class="d"></span>failed</span></li>
+              <li><strong>control</strong> — 支持 stop / restart / retry，幂等</li>
+            </ul>
+          </div></div>
+          <div class="card"><div class="card-head"><h3>GPU 池管理</h3><span class="meta">amber = compute</span></div><div class="card-body">
+            <ul class="clean">
+              <li>每张卡上报 <span class="tag">利用率</span> <span class="tag">显存 已用/总</span> <span class="tag">当前任务</span></li>
+              <li>调度策略：best-fit 显存优先，避免碎片；支持单任务多卡 (DDP)</li>
+              <li>支持优先级队列：实盘推理 &gt; 在线训练 &gt; 批量回测</li>
+              <li>空闲回收 + 故障转移；worker 心跳超时自动重排</li>
+              <li>前端侧边栏常驻 <strong>GPU widget</strong> 实时显示利用率</li>
+            </ul>
+          </div></div>
+        </div>
+        <div class="callout">
+          <span class="ct">实现选型</span>
+          轻量起步用 <strong>Celery + Redis</strong>（带 GPU 资源标签的 worker 队列）即可；规模化后迁移到
+          <strong>Kubernetes + Volcano / KubeRay</strong> 做 GPU 亲和调度与弹性扩缩。qlib 的
+          <code class="m">TrainerRM</code>(基于 Redis 的任务管理) 可作为参考与起点。
+        </div>
+      </section>
+
+      <!-- ============ DATA FLOW ============ -->
+      <section id="data-flow">
+        <div class="sec-no">07</div>
+        <h2>数据流 Pipeline</h2>
+        <p class="lead">沿 qlib 研究流水线，一条数据从落地到产生交易信号、再到资金池 NAV 的完整路径。</p>
+        <div class="arch">
+          <div class="tier"><span class="tlabel">阶段 Pipeline</span>
+          <div class="row">
+            <div class="node store"><div class="nt">① 数据 Ingest</div><div class="nd">行情→.bin/Parquet · 健康检查</div></div>
+            <div class="node"><div class="nt">② 特征 Feature</div><div class="nd">Alpha158/360 · 表达式</div></div>
+            <div class="node accent"><div class="nt">③ 模型 Train</div><div class="nd">GPU · 预测分数</div></div>
+            <div class="node"><div class="nt">④ 回测 Backtest</div><div class="nd">IC/Sharpe/MaxDD</div></div>
+            <div class="node"><div class="nt">⑤ 策略 Strategy</div><div class="nd">TopkDropout · 持仓</div></div>
+            <div class="node gpu"><div class="nt">⑥ 实盘 Live</div><div class="nd">订单 · 资金池 NAV</div></div>
+          </div></div>
+        </div>
+        <p style="margin-top:16px">
+          每一阶段都<strong>可独立触发、可缓存、可版本化</strong>：数据有版本号，特征有缓存键，模型有 run id，
+          回测有 config 哈希。前端「效果评估」与「收益损失」屏直接消费阶段 ④⑥ 的结构化产物
+          （净值序列、每日盈亏、回撤、IC 序列、成交流水、行业归因）。
+        </p>
+      </section>
+
+      <!-- ============ MODULES ============ -->
+      <section id="modules">
+        <div class="sec-no">08</div>
+        <h2>功能模块 Modules</h2>
+        <p class="lead">
+          前端控制台按 qlib 流水线组织为四大分组、共 12 个屏幕（已在 SQLib UI Kit 中完成高保真设计）。
+          每个模块标注其后端归属服务。
+        </p>
+
+        <h3 class="sub">Trading · 交易</h3>
+        <div class="grid g4">
+          <div class="mod"><div class="ic">▤</div><h4>Capital Pool</h4><div class="cn">资金池</div>
+            <p>NAV vs 基准曲线、KPI、行业配置、实时持仓与信号强度。</p><div class="svc">→ Trading Service</div></div>
+          <div class="mod"><div class="ic">⊞</div><h4>Strategy</h4><div class="cn">策略管理</div>
+            <p>多策略资金分配、暂停/恢复/部署、逐策略 Sharpe 与配比。</p><div class="svc">→ Strategy Service</div></div>
+          <div class="mod"><div class="ic">↻</div><h4>Live Trading</h4><div class="cn">实盘交易</div>
+            <p>实时持仓(价格跳动+红绿闪烁)、日内 NAV、订单簿、撤单。</p><div class="svc">→ Trading Service</div></div>
+          <div class="mod"><div class="ic">⛨</div><h4>Risk Control</h4><div class="cn">风控</div>
+            <p>敞口限额利用率、风险告警流、止损/熔断规则开关。</p><div class="svc">→ Risk Service</div></div>
+        </div>
+
+        <h3 class="sub">Research · 研究</h3>
+        <div class="grid g4">
+          <div class="mod"><div class="ic">▦</div><h4>Data Management</h4><div class="cn">数据管理</div>
+            <p>数据源表 + 健康检查；Sync 触发重新摄取与健康刷新。</p><div class="svc">→ Data Service</div></div>
+          <div class="mod"><div class="ic">ƒ</div><h4>Factor Lab</h4><div class="cn">特征管理</div>
+            <p>Alpha158/360 因子、qlib 表达式、IC/IR、月度 IC 柱图。</p><div class="svc">→ Feature Service</div></div>
+          <div class="mod"><div class="ic">⊟</div><h4>Model Management</h4><div class="cn">模型管理</div>
+            <p>Model Zoo 主从详情、阶段、Sharpe/IC/收益、版本对比。</p><div class="svc">→ Model Service</div></div>
+          <div class="mod"><div class="ic">▷</div><h4>Training Tasks</h4><div class="cn">训练任务</div>
+            <p>GPU 任务队列、实时进度与损失曲线、Stop/Restart。</p><div class="svc">→ Training Service</div></div>
+        </div>
+
+        <h3 class="sub">Backtest · 回测</h3>
+        <div class="grid g3">
+          <div class="mod"><div class="ic">◷</div><h4>Backtest</h4><div class="cn">回测</div>
+            <p>配置(模型/策略/股票池/topk·n_drop/成本/周期/基准) + 运行历史。</p><div class="svc">→ Backtest Service</div></div>
+          <div class="mod"><div class="ic">≀</div><h4>Returns & P&amp;L</h4><div class="cn">收益损失</div>
+            <p>净值曲线、每日盈亏柱、回撤水下图、成交流水、行业归因。</p><div class="svc">→ Backtest Service</div></div>
+          <div class="mod"><div class="ic">◭</div><h4>Evaluation</h4><div class="cn">效果评估</div>
+            <p>累计/超额/回撤切换、月度 IC、风险指标读数。</p><div class="svc">→ Backtest Service</div></div>
+        </div>
+
+        <h3 class="sub">System · 系统</h3>
+        <div class="grid g4">
+          <div class="mod"><div class="ic">⚙</div><h4>Config Management</h4><div class="cn">配置管理</div>
+            <p>qrun YAML 编辑器：分区表单 ↔ 实时 YAML 预览、Diff、版本历史。</p><div class="svc">→ Training/All</div></div>
+          <div class="mod" style="opacity:.7"><div class="ic">◉</div><h4>Alerts</h4><div class="cn">告警中心 (规划)</div>
+            <p>数据陈旧/训练失败/回撤击穿/信号衰减统一通知。</p><div class="svc">→ Risk Service</div></div>
+          <div class="mod" style="opacity:.7"><div class="ic">▥</div><h4>Reports</h4><div class="cn">报告导出 (规划)</div>
+            <p>定期 PDF/分享报告导出。</p><div class="svc">→ Backtest Service</div></div>
+          <div class="mod" style="opacity:.7"><div class="ic">⊛</div><h4>Settings</h4><div class="cn">设置 (规划)</div>
+            <p>用户/权限/数据源凭证。</p><div class="svc">→ Gateway</div></div>
+        </div>
+      </section>
+
+      <!-- ============ API ============ -->
+      <section id="api">
+        <div class="sec-no">09</div>
+        <h2>API 设计</h2>
+        <p class="lead">REST 用于资源 CRUD 与任务提交；WebSocket 用于实时进度、行情与日志推送。下面是代表性端点。</p>
+        <div class="card"><div style="overflow-x:auto">
+          <table class="data">
+            <thead><tr><th>方法</th><th>端点</th><th>说明</th><th>服务</th></tr></thead>
+            <tbody>
+              <tr><td><span class="method get">GET</span></td><td><code class="m">/api/data/sources</code></td><td>数据源列表 + 健康状态</td><td>Data</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code class="m">/api/data/sources/:id/sync</code></td><td>触发重新摄取 (异步)</td><td>Data</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code class="m">/api/factors/:id</code></td><td>因子表达式 + IC/IR + 月度 IC</td><td>Feature</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code class="m">/api/models</code></td><td>Model Zoo 列表 (含阶段/指标)</td><td>Model</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code class="m">/api/training/jobs</code></td><td>提交训练任务 (body: qrun YAML)</td><td>Training</td></tr>
+              <tr><td><span class="method del">DEL</span></td><td><code class="m">/api/training/jobs/:id</code></td><td>停止/取消任务</td><td>Training</td></tr>
+              <tr><td><span class="method ws">WS</span></td><td><code class="m">/ws/training/:id</code></td><td>实时进度 / 逐 epoch 损失</td><td>Training</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code class="m">/api/backtest/runs</code></td><td>提交回测；返回 run_id</td><td>Backtest</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code class="m">/api/backtest/runs/:id/pnl</code></td><td>净值/每日盈亏/回撤/归因</td><td>Backtest</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code class="m">/api/pool/nav</code></td><td>资金池 NAV / 持仓 / 敞口</td><td>Trading</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code class="m">/api/orders</code></td><td>下单 (经风控校验)</td><td>Trading+Risk</td></tr>
+              <tr><td><span class="method ws">WS</span></td><td><code class="m">/ws/market</code></td><td>实时行情 / 持仓闪烁</td><td>Trading</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code class="m">/api/config/:id/yaml</code></td><td>qrun 配置 YAML + 版本历史</td><td>Config</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </section>
+
+      <!-- ============ FRONTEND ============ -->
+      <section id="frontend">
+        <div class="sec-no">10</div>
+        <h2>前端架构</h2>
+        <p class="lead">沿用现有 Next.js 脚手架，但替换 MUI 为 SQLib 设计系统 tokens，引入 ECharts 与实时数据层。</p>
+        <div class="grid g2">
+          <div class="card"><div class="card-head"><h3>分层</h3></div><div class="card-body">
+            <ul class="clean">
+              <li><strong>设计 tokens</strong> — <code class="m">colors_and_type.css</code> 单一真源（颜色/字体/间距/圆角）</li>
+              <li><strong>组件层</strong> — 复用 UI Kit：Sidebar / TopBar / KPI / Card / Chip / DataTable</li>
+              <li><strong>图表层</strong> — 生产用 ECharts (echarts-for-react)，对齐 UI Kit 的 SVG 视觉</li>
+              <li><strong>数据层</strong> — React Query 拉 REST；WebSocket 客户端订阅实时流</li>
+              <li><strong>状态</strong> — 轻量 store (Zustand) 管全局：当前股票池、资金池、用户</li>
+            </ul>
+          </div></div>
+          <div class="card"><div class="card-head"><h3>设计语言要点</h3></div><div class="card-body">
+            <ul class="clean">
+              <li>深色 quant terminal：五层 ink 表面 + 发丝边框，弱阴影</li>
+              <li>品牌主色 azure <span class="tag">#3B82F6</span>，刻意非红非绿，不撞 P&amp;L 语义</li>
+              <li><strong>红涨绿跌</strong>：<span class="chip red"><span class="d"></span>up #F6465D</span> <span class="chip green"><span class="d"></span>down #16C784</span> (A 股惯例，勿改)</li>
+              <li>所有数字用 IBM Plex Mono + 表格数字 (tnum)，右对齐</li>
+              <li>无 emoji；状态用 颜色+图标+文字 (Lucide)；GPU/算力用 amber</li>
+            </ul>
+          </div></div>
+        </div>
+      </section>
+
+      <!-- ============ STACK ============ -->
+      <section id="stack">
+        <div class="sec-no">11</div>
+        <h2>技术栈 Stack</h2>
+        <div class="grid g3">
+          <div class="card"><div class="card-head"><h3>前端</h3></div><div class="card-body">
+            <p style="margin:0;font:var(--text-body-sm)">Next.js · React 18 · TypeScript<br/>SQLib design tokens (替换 MUI)<br/>ECharts · React Query · Zustand<br/>Lucide icons · WebSocket client</p>
+          </div></div>
+          <div class="card"><div class="card-head"><h3>后端 / 服务</h3></div><div class="card-body">
+            <p style="margin:0;font:var(--text-body-sm)">Python · FastAPI (REST + WS)<br/>Celery / RQ (任务) · gRPC (内部)<br/><strong>qlib</strong> (算法内核, 包裹复用)<br/>MLflow (实验/模型注册)</p>
+          </div></div>
+          <div class="card"><div class="card-head"><h3>数据 / 基础设施</h3></div><div class="card-body">
+            <p style="margin:0;font:var(--text-body-sm)">PostgreSQL · Redis · MinIO/S3<br/>qlib bin + Parquet (Data Lake)<br/>Docker · Kubernetes + Volcano (GPU)<br/>Prometheus + Grafana (可观测)</p>
+          </div></div>
+        </div>
+      </section>
+
+      <!-- ============ DEPLOY ============ -->
+      <section id="deploy">
+        <div class="sec-no">12</div>
+        <h2>部署 Deployment</h2>
+        <p class="lead">起步单机 Docker Compose 即可跑通；规模化迁移到 Kubernetes，GPU 节点用 Volcano 调度。</p>
+        <div class="grid g2">
+          <div class="card"><div class="card-head"><h3>起步 · Docker Compose</h3><span class="chip grey"><span class="d"></span>MVP</span></div><div class="card-body">
+            <ul class="clean">
+              <li>web (Next.js) · gateway (FastAPI) · 各 service 容器</li>
+              <li>postgres · redis · minio · mlflow</li>
+              <li>1× gpu-worker (挂载 NVIDIA runtime)</li>
+              <li>qlib 数据卷挂载到 data-service 与 worker 共享</li>
+            </ul>
+          </div></div>
+          <div class="card"><div class="card-head"><h3>规模化 · Kubernetes</h3><span class="chip accent"><span class="d"></span>Scale</span></div><div class="card-body">
+            <ul class="clean">
+              <li>各服务独立 Deployment + HPA 横向伸缩</li>
+              <li>GPU 节点池 + Volcano/KubeRay 做 gang/亲和调度</li>
+              <li>对象存储托管 Data Lake 与 Model Registry</li>
+              <li>Ingress + 网关统一入口；Prometheus 全链路监控</li>
+            </ul>
+          </div></div>
+        </div>
+      </section>
+
+      <!-- ============ ROADMAP ============ -->
+      <section id="roadmap">
+        <div class="sec-no">13</div>
+        <h2>路线图 Roadmap</h2>
+        <p class="lead">从「能跑研究流水线」到「能跑真实资金池」分四期推进，每期可独立交付价值。</p>
+        <div class="card"><div class="card-body" style="padding:6px 18px">
+          <div class="phase">
+            <div class="pn">P1<small>~4 周</small></div>
+            <div class="pb"><h4>研究流水线服务化 <span class="chip accent"><span class="d"></span>Foundation</span></h4>
+              <p>Data / Feature / Model / Training 四服务上线；qrun 异步化 + GPU 单池；前端 Research 四屏接真实 API；MLflow 接入。
+              <a class="inline" href="p1-backlog.html">查看 P1 开发任务清单 →</a></p>
+            </div>
+          </div>
+          <div class="phase">
+            <div class="pn">P2<small>~3 周</small></div>
+            <div class="pb"><h4>回测与评估闭环 <span class="chip cyan"><span class="d"></span>Backtest</span></h4>
+              <p>Backtest Service + 结构化产物；前端回测/收益损失/评估三屏；配置管理(qrun YAML)版本化与 Diff。</p>
+            </div>
+          </div>
+          <div class="phase">
+            <div class="pn">P3<small>~5 周</small></div>
+            <div class="pb"><h4>资金池与实盘 <span class="chip amber"><span class="d"></span>Live</span></h4>
+              <p>Strategy / Trading / Risk 三服务；券商/行情接入；资金池账本；实盘屏实时行情与订单簿；信号→订单→成交闭环。</p>
+            </div>
+          </div>
+          <div class="phase">
+            <div class="pn">P4<small>持续</small></div>
+            <div class="pb"><h4>运营与规模化 <span class="chip green"><span class="d"></span>Ops</span></h4>
+              <p>告警中心 / 报告导出 / 设置；RBAC 多用户；K8s + Volcano GPU 调度；全链路可观测与高可用。</p>
+            </div>
+          </div>
+        </div></div>
+
+        <div class="callout" style="margin-top:24px">
+          <span class="ct">下一步</span>
+          本文件为<strong>功能与设计方案 (v0.1)</strong>。建议先确认：① 服务边界拆分是否合适；② P1 范围是否聚焦；
+          ③ 实盘对接的券商/行情通道。确认后即可基于 SQLib UI Kit 与本架构开始 P1 落地。
+        </div>
+      </section>
+
+    </div><!-- /wrap -->
+
+    <div class="footer">
+      <span>SQLib · 功能与设计方案</span><span class="dot"></span>
+      <span>Built on Microsoft qlib</span><span class="dot"></span>
+      <span>Design system: SQLib quant terminal</span><span class="dot"></span>
+      <span class="mono" style="font-family:var(--font-mono)">v0.1 · 设计稿</span>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  // Scroll-spy: highlight active TOC link
+  const links = Array.from(document.querySelectorAll('.toc a'));
+  const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const a = map.get(e.target.id);
+        if (a) a.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-10% 0px -80% 0px', threshold: 0 });
+  document.querySelectorAll('section[id]').forEach(s => obs.observe(s));
+
+  links.forEach(a => a.addEventListener('click', (ev) => {
+    ev.preventDefault();
+    document.getElementById(a.getAttribute('href').slice(1))
+      .scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+</script>
+</body>
+</html>

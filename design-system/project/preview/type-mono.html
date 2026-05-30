@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin: 0; }
+  .card { padding: 28px 32px; display: flex; flex-direction: column; gap: 16px; }
+  .metrics { display: flex; gap: 36px; }
+  .m { display: flex; flex-direction: column; gap: 4px; }
+  .m .k { font: var(--text-label); letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg-2); }
+  .row { display: flex; align-items: baseline; gap: 16px; border-top: 1px solid var(--line-1); padding-top: 14px; }
+  .spec { font-family: var(--font-mono); font-size: 11px; color: var(--fg-3); margin-left: auto; }
+</style></head>
+<body class="sq-root"><div class="card">
+  <div class="metrics">
+    <div class="m"><span class="k">NAV</span><span class="sq-metric">¥48.21M</span></div>
+    <div class="m"><span class="k">Day P&L</span><span class="sq-metric sq-up">+2.34%</span></div>
+    <div class="m"><span class="k">Sharpe</span><span class="sq-metric">1.996</span></div>
+    <div class="m"><span class="k">Max DD</span><span class="sq-metric sq-down">−8.21%</span></div>
+  </div>
+  <div class="row">
+    <span class="sq-mono">SH600000  $close  Ref($close,1)  Mean($close,3)</span>
+    <span class="spec">IBM Plex Mono · tnum</span>
+  </div>
+</div></body></html>

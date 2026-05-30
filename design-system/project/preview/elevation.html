@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin: 0; }
+  .card { padding: 30px 32px; display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+  .item { text-align: center; }
+  .box { width: 100px; height: 64px; background: var(--bg-2); border: 1px solid var(--line-2); border-radius: var(--r-lg); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px; color: var(--fg-2); }
+  .n { font-family: var(--font-mono); font-size: 11px; color: var(--fg-3); margin-top: 10px; }
+</style></head>
+<body class="sq-root"><div class="card">
+  <div class="item"><div class="box" style="box-shadow:var(--shadow-sm)">card</div><div class="n">shadow-sm</div></div>
+  <div class="item"><div class="box" style="box-shadow:var(--shadow-md)">raised</div><div class="n">shadow-md</div></div>
+  <div class="item"><div class="box" style="box-shadow:var(--shadow-pop)">popover</div><div class="n">shadow-pop</div></div>
+  <div class="item"><div class="box" style="box-shadow:var(--shadow-lg)">modal</div><div class="n">shadow-lg</div></div>
+  <div class="item"><div class="box" style="box-shadow:var(--focus-ring);border-color:var(--accent)">focus</div><div class="n">focus-ring</div></div>
+</div></body></html>

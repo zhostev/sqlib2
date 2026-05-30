@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin: 0; }
+  .card { padding: 22px 26px; display: flex; flex-direction: column; gap: 12px; }
+  .job { background: var(--bg-2); border: 1px solid var(--line-2); border-radius: var(--r-lg); padding: 14px 16px; display: flex; align-items: center; gap: 14px; }
+  .job .name { font-family: var(--font-mono); font-size: 13px; color: var(--fg-1); }
+  .job .meta { font-family: var(--font-mono); font-size: 11px; color: var(--fg-3); margin-top: 3px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--r-pill); font: var(--text-caption); font-weight: 500; }
+  .chip .d { width: 6px; height: 6px; border-radius: 50%; }
+  .prog { flex: 1; }
+  .bar { height: 6px; border-radius: var(--r-pill); background: var(--bg-4); overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--accent); }
+  .pct { font-family: var(--font-mono); font-size: 11px; color: var(--fg-2); white-space: nowrap; }
+  .pulse { animation: p 1.6s var(--ease) infinite; }
+  @keyframes p { 0%,100%{opacity:1} 50%{opacity:.4} }
+</style></head>
+<body class="sq-root"><div class="card">
+  <div class="job">
+    <div style="min-width:150px"><div class="name">LightGBM_Alpha158</div><div class="meta">GPU 0 · epoch 42/100 · 12m</div></div>
+    <div class="prog"><div class="bar"><i style="width:42%"></i></div></div>
+    <span class="pct">42%</span>
+    <span class="chip pulse" style="background:var(--status-running-ghost);color:var(--status-running)"><span class="d" style="background:var(--status-running)"></span>running</span>
+  </div>
+  <div class="job">
+    <div style="min-width:150px"><div class="name">GATs_Alpha360</div><div class="meta">completed · Sharpe 1.99 · 38m</div></div>
+    <div class="prog"><div class="bar"><i style="width:100%;background:var(--status-success)"></i></div></div>
+    <span class="pct">100%</span>
+    <span class="chip" style="background:var(--status-success-ghost);color:var(--status-success)"><span class="d" style="background:var(--status-success)"></span>completed</span>
+  </div>
+</div></body></html>

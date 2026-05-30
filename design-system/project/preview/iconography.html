@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin: 0; }
+  .card { padding: 24px 28px; }
+  .grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+  .ic { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 12px 4px; border-radius: var(--r-md); border: 1px solid var(--line-1); }
+  .ic i { width: 20px; height: 20px; color: var(--fg-2); }
+  .ic span { font-family: var(--font-mono); font-size: 9px; color: var(--fg-3); }
+  .note { font: var(--text-body-sm); color: var(--fg-2); margin-bottom: 14px; }
+  .note b { color: var(--accent-bright); }
+</style></head>
+<body class="sq-root"><div class="card">
+  <div class="note"><b>Lucide</b> · 1.5px stroke · icons inherit text color</div>
+  <div class="grid">
+    <div class="ic"><i data-lucide="wallet"></i><span>wallet</span></div>
+    <div class="ic"><i data-lucide="database"></i><span>database</span></div>
+    <div class="ic"><i data-lucide="function-square"></i><span>factor</span></div>
+    <div class="ic"><i data-lucide="box"></i><span>model</span></div>
+    <div class="ic"><i data-lucide="cpu"></i><span>gpu</span></div>
+    <div class="ic"><i data-lucide="line-chart"></i><span>chart</span></div>
+    <div class="ic"><i data-lucide="candlestick-chart"></i><span>candle</span></div>
+    <div class="ic"><i data-lucide="shield"></i><span>risk</span></div>
+    <div class="ic"><i data-lucide="play"></i><span>run</span></div>
+    <div class="ic"><i data-lucide="square"></i><span>stop</span></div>
+    <div class="ic"><i data-lucide="activity"></i><span>activity</span></div>
+    <div class="ic"><i data-lucide="trending-up"></i><span>trend</span></div>
+    <div class="ic"><i data-lucide="layers"></i><span>layers</span></div>
+    <div class="ic"><i data-lucide="settings"></i><span>settings</span></div>
+    <div class="ic"><i data-lucide="search"></i><span>search</span></div>
+    <div class="ic"><i data-lucide="bell"></i><span>alerts</span></div>
+  </div>
+</div>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+</body></html>

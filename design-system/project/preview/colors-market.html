@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin: 0; }
+  .card { padding: 24px 28px; }
+  .note { font: var(--text-body-sm); color: var(--fg-2); margin-bottom: 16px; }
+  .note b { color: var(--up); }
+  .note i { color: var(--down); font-style: normal; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .cell { border: 1px solid var(--line-2); border-radius: var(--r-md); padding: 14px; background: var(--bg-2); }
+  .cell .top { display: flex; align-items: center; gap: 8px; }
+  .dot { width: 12px; height: 12px; border-radius: 3px; }
+  .cell .v { font: var(--text-mono-lg); margin-top: 10px; }
+  .cell .cn { font-family: var(--font-mono); font-size: 11px; color: var(--fg-3); }
+  .n { font: var(--text-label); text-transform: none; letter-spacing: 0; color: var(--fg-1); }
+</style></head>
+<body class="sq-root"><div class="card">
+  <div class="note">⚠ China A-share convention: <b>RED = up / 涨</b> · <i>GREEN = down / 跌</i> (inverted from the West)</div>
+  <div class="grid">
+    <div class="cell"><div class="top"><span class="dot" style="background:var(--up)"></span><span class="n">up · gain · 涨</span></div><div class="v sq-up">+2.34% ▲</div><div class="cn">#F6465D</div></div>
+    <div class="cell"><div class="top"><span class="dot" style="background:var(--down)"></span><span class="n">down · loss · 跌</span></div><div class="v sq-down">−8.21% ▼</div><div class="cn">#16C784</div></div>
+    <div class="cell"><div class="top"><span class="dot" style="background:var(--flat)"></span><span class="n">flat · 平</span></div><div class="v sq-flat">0.00%</div><div class="cn">#98A2B3</div></div>
+  </div>
+</div></body></html>

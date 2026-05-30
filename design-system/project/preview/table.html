@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin: 0; }
+  .card { padding: 20px 24px; }
+  table { width: 100%; border-collapse: collapse; font: var(--text-body-sm); }
+  thead th { font: var(--text-label); letter-spacing: .04em; text-transform: uppercase; color: var(--fg-2); text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line-2); }
+  thead th.num, td.num { text-align: right; font-family: var(--font-mono); font-feature-settings: 'tnum' 1; }
+  tbody td { padding: 10px 12px; border-bottom: 1px solid var(--line-1); color: var(--fg-1); }
+  tbody tr:hover { background: var(--bg-2); }
+  tbody tr.sel { background: var(--accent-ghost); }
+  .tk { font-family: var(--font-mono); color: var(--fg-2); }
+</style></head>
+<body class="sq-root"><div class="card">
+  <table>
+    <thead><tr><th>Instrument</th><th>Name</th><th class="num">Last</th><th class="num">Chg%</th><th class="num">Weight</th></tr></thead>
+    <tbody>
+      <tr class="sel"><td class="tk">SH600519</td><td>贵州茅台</td><td class="num">1,682.0</td><td class="num sq-up">+1.84</td><td class="num">4.2%</td></tr>
+      <tr><td class="tk">SH600036</td><td>招商银行</td><td class="num">36.41</td><td class="num sq-down">−0.92</td><td class="num">3.1%</td></tr>
+      <tr><td class="tk">SZ000858</td><td>五粮液</td><td class="num">142.8</td><td class="num sq-up">+2.61</td><td class="num">2.8%</td></tr>
+      <tr><td class="tk">SH601318</td><td>中国平安</td><td class="num">48.07</td><td class="num sq-flat">0.00</td><td class="num">2.5%</td></tr>
+    </tbody>
+  </table>
+</div></body></html>
